@@ -10,32 +10,34 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Paleta Semântica Preto + Dourado + Marfim (Referência Thread / Atelier adaptada)
-        'bg-base': '#0B0B0A',      // preto quente (fundo hero, blocos escuros)
-        'bg-raised': '#141311',    // preto secundário elevado (cards, painel loja)
-        'bg-soft': '#1C1A17',      // superfícies de apoio, modal, inputs
-        'line': '#2A2723',         // divisores/linhas 1px sobre escuro
-        'gold': '#B19462',         // dourado primário (amostrado do logo)
-        'gold-light': '#D6BC8B',   // hover dourado, realces
-        'gold-deep': '#8A7248',    // linhas finas douradas, kickers sobre escuro
-        'ivory': '#F3EDE2',        // marfim (fundo da seção coleção/lookbook e texto claro sobre escuro)
-        'ivory-line': '#D9CFBF',   // linha fina 1px sobre marfim
-        'ink': '#16140F',          // texto escuro principal sobre marfim
-        'ink-soft': '#6B645A',     // texto secundário escuro sobre marfim
-        'stone': '#A39B8E',        // texto secundário claro sobre escuro (contraste ≥ 4.5:1)
+  // Paleta Clara — Marfim / Palha / Taupe / Rosé / Malva / Sálvia
+  'bg-base': '#FFF8E8',      // marfim — fundo principal
+  'bg-raised': '#F7F3E6',    // creme — cards, painéis elevados
+  'bg-soft': '#E6DCC8',      // palha — superfícies de apoio, inputs
+  'line': '#D9CFBF',         // divisor sutil 1px sobre claro
+  'accent': '#C9B2A6',       // taupe — acento primário (substitui gold)
+  'accent-light': '#DCC7C8', // rosé — hover, realces suaves
+  'accent-deep': '#BFA4B1',  // malva — kickers, linhas finas
+  'fresh': '#7E9A86',        // sálvia — selos, badges, acento fresco
+  'cool': '#6F7A86',         // azul-cinza — links, tags secundárias
+  'ivory': '#F7F3E6',        // creme (seção coleção / lookbook)
+  'ivory-line': '#E6DCC8',   // palha como linha sobre creme
+  'ink': '#2E2A27',          // carvão — texto principal
+  'ink-soft': '#6F7A86',     // azul-cinza — texto secundário
+  'stone': '#A39B8E',        // texto sobre escuro (se houver seção escura)
 
-        // Retrocompatibilidade
-        atelier: {
-          bg: '#0B0B0A',
-          ecru: '#141311',
-          sand: '#B19462',
-          stone: '#A39B8E',
-          noir: '#F3EDE2',
-          dark: '#0B0B0A',
-          border: '#2A2723',
-          subtle: '#1C1A17',
-        },
-      },
+  // Retrocompatibilidade
+  atelier: {
+    bg: '#FFF8E8',
+    ecru: '#F7F3E6',
+    sand: '#C9B2A6',
+    stone: '#A39B8E',
+    noir: '#2E2A27',
+    dark: '#2E2A27',
+    border: '#D9CFBF',
+    subtle: '#E6DCC8', 
+ },
+}
       fontFamily: {
         serif: ['var(--font-cormorant)', 'Cormorant Garamond', 'Didot', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
