@@ -628,7 +628,7 @@ export const preciozaBrand: BrandContent = {
       },
     ],
     storeDetails: {
-      address: 'R. Juscelino Kubitscheck de Oliveira, 602, Centro, Monte Sião, MG, 37580-000',
+      address: 'R. Padre Cornelio, 695, Jd. Bela Vista, Monte Sião, MG, 37580-000',
       hoursNotice: 'Consulte horário com nossa equipe pelo WhatsApp',
       consultationNotice: 'Envios para todo o Brasil sob consulta via WhatsApp.',
     },
