@@ -1,10 +1,10 @@
 import { BrandContent } from '@/types';
 
 export const preciozaBrand: BrandContent = {
-  brandId: 'precioza',
-  name: 'PRECIOZA',
-  legalNotice: 'Precioza Tricot · Todos os direitos reservados.',
-  isConceptDemo: false,
+  brandId: 'eliane-malhas',
+  name: 'ELIANE TRICOT',
+  legalNotice: 'Eliane Tricot · Todos os direitos reservados.',
+  isConceptDemo: true,
   tagline: 'A nobreza do fio e a arte da malharia autoral em Monte Sião.',
   description:
     'Especialistas em alta malharia, vestidos e peças autorais tecidas com o primor artesanal e contemporâneo da capital nacional do tricô.',
@@ -12,16 +12,15 @@ export const preciozaBrand: BrandContent = {
   logo: {
     avatarUrl: '/brands/precioza/processed/precioza-logo-disco.png',
     scriptUrl: '/brands/precioza/processed/precioza-logo-script-dourado.png',
-    wordmark: 'PRECIOZA',
+    wordmark: 'ELIANE',
     submark: 'TRICOT · MONTE SIÃO',
   },
 
   contact: {
-    address: 'R. Juscelino Kubitscheck de Oliveira, 602, Centro, Monte Sião, MG, 37580-000',
+    address: 'R. Padre Conelio, 695, Bela vista, Monte Sião, MG, 37580-000',
     city: 'Monte Sião - MG',
-    instagramUrl: 'https://www.instagram.com/preciozastore/',
-    linktreeUrl: 'https://linktr.ee/preciozatricot',
-    displayedPhone: '(35) 99228-7718',
+    instagramUrl: 'https://www.instagram.com/eliana_malhass/',
+    displayedPhone: '(35) 99204-4030',
   },
 
   hero: {
@@ -29,7 +28,7 @@ export const preciozaBrand: BrandContent = {
     headlineLine1: 'Peças para viver',
     headlineLine2: 'bem vestida.',
     description:
-      'Moda feminina e tricô para o dia a dia e para as ocasiões, com conforto e presença singular. Venha conhecer a produção autoral de Monte Sião.',
+      'Moda e tricô para o dia a dia e para as ocasiões, com conforto e presença singular. Venha conhecer a produção autoral de Monte Sião.',
     captionTitle: 'Edição Atual',
     captionSubtitle: 'Monte Sião — MG',
     bottomBarLeft: 'PEÇAS EM MALHARIA RETILÍNEA & CROCHÊ AUTORAL',
@@ -61,7 +60,7 @@ export const preciozaBrand: BrandContent = {
         maxDisplayWidth: 500,
       },
     ],
-    marqueeText: 'PRECIOZA TRICOT — MONTE SIÃO — ALTA MALHARIA — TEXTURAS EXCLUSIVAS — DESIGN AUTORAL — ',
+    marqueeText: 'ELIANA TRICOT — MONTE SIÃO — ALTA MALHARIA — TEXTURAS EXCLUSIVAS — DESIGN AUTORAL — ',
   },
 
   manifesto: {
@@ -73,7 +72,7 @@ export const preciozaBrand: BrandContent = {
       'Acreditamos na elegância que não faz esforço. Nossos vestidos, macacões e conjuntos desenham a silhueta com suavidade e presença marcante, transitando com fluidez do dia aos encontros mais memoráveis.',
     quote:
       'O tricô transcende a estação: ele acolhe, veste com nobreza e eterniza momentos.',
-    imageCaption: 'Boutique Precioza Tricot',
+    imageCaption: 'Eliana Tricot',
     imageSubcaption: 'Monte Sião, Minas Gerais',
     image: {
       src: '/brands/precioza/processed/precioza-loja-entrada.webp',
