@@ -1,9 +1,9 @@
 import { BrandContent } from '@/types';
 
 export const preciozaBrand: BrandContent = {
-  brandId: 'eliane-malhas',
-  name: 'ELIANE TRICOT',
-  legalNotice: 'Eliane Tricot · Todos os direitos reservados.',
+  brandId: 'Eliana-malhas',
+  name: 'Eliana TRICOT',
+  legalNotice: 'Eliana Tricot · Todos os direitos reservados.',
   isConceptDemo: true,
   tagline: 'A nobreza do fio e a arte da malharia autoral em Monte Sião.',
   description:
@@ -12,7 +12,7 @@ export const preciozaBrand: BrandContent = {
   logo: {
     avatarUrl: '/brands/precioza/processed/precioza-logo-disco.png',
     scriptUrl: '/brands/precioza/processed/precioza-logo-script-dourado.png',
-    wordmark: 'ELIANE',
+    wordmark: 'Eliana',
     submark: 'TRICOT · MONTE SIÃO',
   },
 
