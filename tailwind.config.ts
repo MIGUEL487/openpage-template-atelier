@@ -15,10 +15,10 @@ const config: Config = {
         'bg-raised': '#F7F3E6',    // creme — cards, painéis elevados
         'bg-soft': '#E6DCC8',      // palha — superfícies de apoio, inputs
         'line': '#D9CFBF',         // divisor sutil 1px sobre claro
-        'accent': '#C9B2A6',       // taupe — acento primário
-        'accent-light': '#DCC7C8', // rosé — hover, realces suaves
-        'accent-deep': '#BFA4B1',  // malva — kickers, linhas finas
-        'fresh': '#7E9A86',        // sálvia — selos, badges, acento fresco
+        'gold': '#C9B2A6',         // taupe — acento primário
+        'gold-light': '#DCC7C8',   // rosé — hover, realces suaves
+        'gold-deep': '#BFA4B1',    // malva — kickers, linhas finas
+        'fresh': '#7E9A86',        // sálvia — selos, badges
         'cool': '#6F7A86',         // azul-cinza — links, tags secundárias
         'ivory': '#F7F3E6',        // creme (seção coleção / lookbook)
         'ivory-line': '#E6DCC8',   // palha como linha sobre creme
