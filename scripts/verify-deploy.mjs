@@ -3,7 +3,7 @@
  * Verificação pós-deploy (preview ou produção).
  * Uso: node scripts/verify-deploy.mjs <URL>
  * Confere status, headers de segurança, CSP com nonce, robots, sitemap,
- * manifest, OG image, /privacidade e o comportamento de /go (404 genérico).
+ * manifest, OG image, logo bege, /privacidade, catálogo e /go.
  */
 
 const baseUrl = process.argv[2];
@@ -53,10 +53,23 @@ async function main() {
   check('Sem X-Robots-Tag noindex', !home.headers.has('x-robots-tag'));
   check('Sem marca antiga no HTML', !/atelier|precioza|openpage/i.test(html));
   check('Polo Open Knit presente', html.includes('Polo Open Knit'));
+  check('Descrição comprovada presente', html.includes('Malha vazada'));
   check('JSON-LD ClothingStore presente', html.includes('"@type":"ClothingStore"'));
   check(
-    'Sem links externos de marketplace no HTML',
-    !/mercadolivre\.com\.br|shopee\.com\.br/.test(html),
+    'Instagram @eliana_malhas no HTML',
+    html.includes('instagram.com/eliana_malhas') && html.includes('@eliana_malhas'),
+  );
+  check('Logo bege 1056 presente no HTML', html.includes('/brand/logo-bege-1056.png'));
+  check('Sem logo SVG antiga', !html.includes('logo-bege.svg'));
+  const legacyBrand = ['eliane', 'malhass'].join('_');
+  const legacyMarket = ['mercado', 'livre'].join('');
+  check(
+    'Sem referências antigas de marca/marketplace',
+    !new RegExp(`${legacyBrand}|${legacyMarket}|meli\\.la`, 'i').test(html),
+  );
+  check(
+    'Sem URLs externas de marketplace no HTML',
+    !new RegExp(`${legacyMarket}\\.com\\.br|tiktok\\.com/|shopee\\.com\\.br/|shp\\.ee/`).test(html),
   );
 
   for (const path of [
@@ -65,7 +78,9 @@ async function main() {
     '/sitemap.xml',
     '/site.webmanifest',
     '/og-image.png',
-    '/logo-bege.svg',
+    '/brand/logo-bege-1056.png',
+    '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-02-retrato.webp',
+    '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-03-detalhes.webp',
     '/icon-512.png',
     '/favicon.ico',
   ]) {
@@ -75,14 +90,26 @@ async function main() {
       const text = await res.text();
       check('robots.txt bloqueia /go/', /Disallow: \/go\//i.test(text));
     }
+    if (path === '/privacidade') {
+      const text = await res.text();
+      check(
+        'Privacidade cita TikTok Shop e Shopee',
+        /TikTok\s*Shop/.test(text) && /Shopee/.test(text),
+      );
+      check('Privacidade sem marketplace antigo', !/mercado\s*livre/i.test(text));
+    }
   }
 
-  const goInvalid = await fetchPath('/go/slug-invalido/mercadolivre');
+  const og = await fetchPath('/og-image.png');
+  const ogType = og.headers.get('content-type') ?? '';
+  check('OG image é PNG', ogType.includes('image/png'), ogType);
+
+  const goInvalid = await fetchPath('/go/slug-invalido/tiktokshop');
   check('/go sem link responde 404 genérico', goInvalid.status === 404, String(goInvalid.status));
   check('404 de /go sem vazar detalhes', !(await goInvalid.text()).match(/DATABASE_URL|postgres/i));
   check('/go não é indexável', (goInvalid.headers.get('cache-control') ?? '').includes('no-store'));
 
-  const goBadSlug = await fetchPath('/go/INVALID!/mercadolivre');
+  const goBadSlug = await fetchPath('/go/INVALID!/shopee');
   check('/go rejeita slug inválido', goBadSlug.status === 404, String(goBadSlug.status));
 
   const goBadMarket = await fetchPath('/go/polo-open-knit-bege-areia/amazon');

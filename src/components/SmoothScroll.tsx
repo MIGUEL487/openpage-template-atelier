@@ -1,136 +1,120 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
+import type Lenis from 'lenis';
 
-interface LenisContextType {
-  scrollTo: (
-    target: string | number | HTMLElement,
-    options?: { offset?: number; immediate?: boolean; duration?: number },
-  ) => void;
-  stop: () => void;
-  start: () => void;
-}
+const NAV_OFFSET = -76;
 
-const LenisContext = createContext<LenisContextType>({
-  scrollTo: () => {},
-  stop: () => {},
-  start: () => {},
-});
-
-export const useLenis = () => useContext(LenisContext);
-
-const NAV_OFFSET = -80;
-
-export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+/**
+ * Rolagem suave (Lenis) + sincronização do ScrollTrigger, somente em desktop
+ * com ponteiro fino. No toque e em prefers-reduced-motion nada é baixado nem
+ * executado, e a rolagem nativa continua valendo. Componente sem markup:
+ * escuta o evento global `et-scroll-lock` para pausar/retomar (modal, menu).
+ */
+export default function SmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ ignoreMobileResize: true });
-
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      ScrollTrigger.refresh();
-      return;
-    }
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (prefersReducedMotion || !finePointer) return;
 
-    const lenis = new Lenis({
-      lerp: 0.09,
-      smoothWheel: true,
-      syncTouch: false,
-      autoResize: true,
-    });
-    lenisRef.current = lenis;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
 
-    // Um único loop RAF compartilhado entre Lenis e GSAP.
-    const onScroll = () => ScrollTrigger.update();
-    lenis.on('scroll', onScroll);
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')])
+      .then(([gsapModule, scrollTriggerModule, lenisModule]) => {
+        if (disposed) return;
+        const gsap = gsapModule.default;
+        const { ScrollTrigger } = scrollTriggerModule;
+        const LenisClass = lenisModule.default;
 
-    const updateRaf = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(updateRaf);
-    gsap.ticker.lagSmoothing(0);
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
 
-    let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
-    const scheduleRefresh = () => {
-      if (refreshTimeout) clearTimeout(refreshTimeout);
-      refreshTimeout = setTimeout(() => ScrollTrigger.refresh(), 150);
-    };
+        // Uma única atualização do ScrollTrigger, depois que fontes e imagens
+        // assentam (evita refreshes repetidos durante o carregamento inicial).
+        let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
+        const scheduleRefresh = (delay = 160) => {
+          if (refreshTimeout) clearTimeout(refreshTimeout);
+          refreshTimeout = setTimeout(() => ScrollTrigger.refresh(), delay);
+        };
+        if (document.fonts) {
+          document.fonts.ready.then(() => scheduleRefresh()).catch(() => scheduleRefresh());
+        }
+        const onLoad = () => scheduleRefresh(0);
+        window.addEventListener('load', onLoad, { once: true });
+        const initialRefresh = window.setTimeout(() => scheduleRefresh(0), 700);
 
-    if (document.fonts) {
-      document.fonts.ready.then(scheduleRefresh).catch(scheduleRefresh);
-    }
-    if (document.readyState === 'complete') {
-      scheduleRefresh();
-    } else {
-      window.addEventListener('load', scheduleRefresh, { once: true });
-    }
+        const lenis = new LenisClass({
+          lerp: 0.09,
+          smoothWheel: true,
+          syncTouch: false,
+          autoResize: true,
+        });
+        lenisRef.current = lenis;
 
-    // Rolagem suave para âncoras internas, compensando a navbar fixa.
-    const handleAnchorClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // Um único loop RAF compartilhado entre Lenis e GSAP.
+        const onScroll = () => ScrollTrigger.update();
+        lenis.on('scroll', onScroll);
 
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest('a');
-      const href = anchor?.getAttribute('href');
-      if (!anchor || !href || !href.startsWith('#')) return;
+        const updateRaf = (time: number) => {
+          lenis.raf(time * 1000);
+        };
+        gsap.ticker.add(updateRaf);
+        gsap.ticker.lagSmoothing(0);
 
-      if (href === '#' || href === '#inicio' || href === '#top') {
-        event.preventDefault();
-        lenis.scrollTo(0, { duration: 1.1 });
-        return;
-      }
+        // Rolagem suave para âncoras internas, compensando a navbar fixa.
+        const handleAnchorClick = (event: MouseEvent) => {
+          if (event.defaultPrevented || event.button !== 0) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-      const element = document.querySelector(href);
-      if (element) {
-        event.preventDefault();
-        lenis.scrollTo(element as HTMLElement, { offset: NAV_OFFSET, duration: 1.2 });
-      }
-    };
+          const target = event.target as HTMLElement | null;
+          const anchor = target?.closest('a');
+          const href = anchor?.getAttribute('href');
+          if (!anchor || !href || !href.startsWith('#')) return;
 
-    document.addEventListener('click', handleAnchorClick);
+          if (href === '#' || href === '#inicio' || href === '#top') {
+            event.preventDefault();
+            lenis.scrollTo(0, { duration: 1.1 });
+            return;
+          }
+
+          const element = document.querySelector(href);
+          if (element) {
+            event.preventDefault();
+            lenis.scrollTo(element as HTMLElement, { offset: NAV_OFFSET, duration: 1.2 });
+          }
+        };
+
+        // Pausa/retomada pedida por modal ou menu mobile.
+        const handleLock = (event: Event) => {
+          const locked = Boolean((event as CustomEvent<{ locked?: boolean }>).detail?.locked);
+          if (locked) lenis.stop();
+          else lenis.start();
+        };
+
+        document.addEventListener('click', handleAnchorClick);
+        window.addEventListener('et-scroll-lock', handleLock as EventListener);
+
+        cleanup = () => {
+          window.clearTimeout(initialRefresh);
+          if (refreshTimeout) clearTimeout(refreshTimeout);
+          window.removeEventListener('load', onLoad);
+          document.removeEventListener('click', handleAnchorClick);
+          window.removeEventListener('et-scroll-lock', handleLock as EventListener);
+          gsap.ticker.remove(updateRaf);
+          lenis.destroy();
+          lenisRef.current = null;
+        };
+      })
+      .catch(() => {});
 
     return () => {
-      if (refreshTimeout) clearTimeout(refreshTimeout);
-      document.removeEventListener('click', handleAnchorClick);
-      gsap.ticker.remove(updateRaf);
-      lenis.destroy();
-      lenisRef.current = null;
+      disposed = true;
+      cleanup?.();
     };
   }, []);
 
-  const scrollTo = useCallback<LenisContextType['scrollTo']>((target, options) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, options);
-      return;
-    }
-    if (typeof target === 'number') {
-      window.scrollTo({ top: target, behavior: 'auto' });
-      return;
-    }
-    const element =
-      typeof target === 'string'
-        ? document.querySelector(target)
-        : target instanceof HTMLElement
-          ? target
-          : null;
-    element?.scrollIntoView({ behavior: 'auto' });
-  }, []);
-
-  const stop = useCallback(() => {
-    lenisRef.current?.stop();
-  }, []);
-
-  const start = useCallback(() => {
-    lenisRef.current?.start();
-  }, []);
-
-  const value = useMemo(() => ({ scrollTo, stop, start }), [scrollTo, stop, start]);
-
-  return <LenisContext.Provider value={value}>{children}</LenisContext.Provider>;
+  return null;
 }

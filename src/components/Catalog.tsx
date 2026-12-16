@@ -39,14 +39,28 @@ export default function Catalog({ products }: CatalogProps) {
   return (
     <section id="catalogo" className="scroll-mt-24 border-t border-et-line bg-et-bg py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <span className="kicker">Coleção</span>
+        <div
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+          data-reveal-group
+        >
+          <div className="max-w-2xl" data-reveal-lines>
+            <span className="kicker" data-reveal-item>
+              Coleção
+            </span>
             <h2 className="mt-4 font-serif text-4xl font-light leading-tight tracking-tight text-et-ink sm:text-5xl">
-              Peças para usar e repetir.
+              <span className="reveal-line">
+                <span data-reveal-line className="block">
+                  Peças para usar
+                </span>
+              </span>
+              <span className="reveal-line">
+                <span data-reveal-line className="block italic text-et-muted">
+                  e repetir.
+                </span>
+              </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-et-muted">
+          <p className="max-w-md text-sm leading-relaxed text-et-muted" data-reveal-item>
             Apresentamos cada peça com as informações confirmadas até aqui. Preço, composição,
             tamanhos e cores sob consulta são combinados diretamente pelo WhatsApp.
           </p>
@@ -64,6 +78,7 @@ export default function Catalog({ products }: CatalogProps) {
                 <button
                   key={item}
                   type="button"
+                  data-magnetic
                   aria-pressed={isActive}
                   onClick={() => setCategory(item)}
                   className={`rounded-full border px-4 py-2 text-[11px] font-medium uppercase tracking-widest transition-colors ${
@@ -94,15 +109,20 @@ export default function Catalog({ products }: CatalogProps) {
             </p>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+            data-reveal-group
+          >
             {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onOpen={setSelectedProduct} />
+              <div key={product.id} data-reveal-item>
+                <ProductCard product={product} onOpen={setSelectedProduct} />
+              </div>
             ))}
           </div>
         )}
       </div>
 
-      <ProductModal product={selectedProduct} onClose={closeModal} />
+      {selectedProduct ? <ProductModal product={selectedProduct} onClose={closeModal} /> : null}
     </section>
   );
 }
