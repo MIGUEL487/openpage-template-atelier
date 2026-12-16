@@ -1,324 +1,139 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { useLenis } from '@/components/SmoothScroll';
-import { Search, Menu, X, MessageCircle } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Logo from './Logo';
 
-interface NavbarProps {
-  onOpenSearch?: () => void;
-}
-
-export default function Navbar({ onOpenSearch }: NavbarProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const lastScrollYRef = useRef(0);
-  const { scrollTo } = useLenis();
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const whatsappUrl = siteConfig.whatsappUrl();
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    if (!menuOpen) return;
 
-    // 1. Barra de progresso de leitura no topo (2px dourado)
-    const updateProgress = () => {
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
-
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${progress})`;
-      }
-
-      // 2. Estado de scroll
-      setIsScrolled(scrollY > 40);
-
-      // 3. Esconder ao rolar para baixo e reaparecer ao subir
-      if (scrollY > 160) {
-        if (scrollY > lastScrollYRef.current && scrollY - lastScrollYRef.current > 10) {
-          setIsHidden(true);
-        } else if (lastScrollYRef.current - scrollY > 8) {
-          setIsHidden(false);
-        }
-      } else {
-        setIsHidden(false);
-      }
-
-      lastScrollYRef.current = scrollY;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
     };
 
-    window.addEventListener('scroll', updateProgress, { passive: true });
-
-    // 4. Seção ativa via ScrollTrigger
-    const sections = ['colecao', 'loja', 'destaques', 'lookbook', 'catalogo', 'visite'];
-    const triggers: any[] = [];
-
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        const trigger = ScrollTrigger.create({
-          trigger: el,
-          start: 'top 50%',
-          end: 'bottom 50%',
-          onEnter: () => setActiveSection(id),
-          onEnterBack: () => setActiveSection(id),
-        });
-        triggers.push(trigger);
-      }
-    });
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('scroll', updateProgress);
-      triggers.forEach((t) => t.kill());
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
-
-  const handleNavClick = (href: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
-    scrollTo(href, { offset: -80, duration: 1.2 });
-  };
-
-  const handleWhatsAppClick = () => {
-    const message = siteConfig.whatsapp.defaultMessage;
-    const url = siteConfig.whatsapp.getWhatsAppUrl(message);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleToggleSearch = () => {
-    if (onOpenSearch) {
-      onOpenSearch();
-    } else {
-      setSearchOpen(!searchOpen);
-      if (!searchOpen) {
-        setTimeout(() => searchInputRef.current?.focus(), 150);
-      }
-    }
-  };
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchOpen(false);
-    scrollTo('#catalogo', { offset: -80, duration: 1.2 });
-    window.dispatchEvent(new CustomEvent('precioza-filter-search', { detail: searchQuery }));
-  };
-
-  const brand = siteConfig.brandContent;
+  }, [menuOpen]);
 
   return (
     <>
-      {/* Barra de progresso de leitura no topo (2px dourado) */}
-      <div className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-line pointer-events-none">
-        <div
-          ref={progressBarRef}
-          className="h-full bg-gold w-full origin-left scale-x-0 transition-transform duration-75 ease-out"
-        />
-      </div>
-
-      {/* Header Fino ~74px Estilo Thread / Atelier */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isHidden ? '-translate-y-full' : 'translate-y-0'
-        } ${
-          isScrolled
-            ? 'bg-bg-base/95 backdrop-blur-md border-b border-line shadow-sm'
-            : 'bg-bg-base border-b border-line/60'
-        }`}
-      >
-        <div className="max-w-[1360px] mx-auto px-6 md:px-12 h-[74px] flex items-center justify-between">
-          {/* Logo à Esquerda (Script Dourado) */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-et-line/80 bg-et-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
           <a
-            href="#top"
-            onClick={(e) => handleNavClick('#top', e)}
-            className="flex items-center gap-3 group focus:outline-none focus:ring-1 focus:ring-gold"
-            aria-label="Precioza Tricot — Voltar ao topo"
+            href="#inicio"
+            className="flex items-center gap-3"
+            aria-label={`${siteConfig.name} — ir para o início`}
+            onClick={() => setMenuOpen(false)}
           >
-            <div className="relative w-[130px] md:w-[150px] h-[34px]">
-              <Image
-                src={brand.logo.scriptUrl || '/brands/precioza/processed/precioza-logo-script-dourado.png'}
-                alt={brand.name}
-                fill
-                priority
-                className="object-contain object-left transition-opacity duration-300 group-hover:opacity-85"
-                sizes="(max-width: 768px) 130px, 150px"
-              />
-            </div>
+            <Logo className="h-9 w-9 text-et-sand-deep" />
+            <span className="font-serif text-xl tracking-widest text-et-ink md:text-2xl">
+              {siteConfig.name}
+            </span>
           </a>
 
-          {/* Navegação Desktop à Direita */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Navegação principal">
+            {siteConfig.nav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="text-[11px] font-medium uppercase tracking-widest text-et-muted transition-colors hover:text-et-ink"
+              >
+                {item.label}
+              </a>
+            ))}
             <a
-              href="#colecao"
-              onClick={(e) => handleNavClick('#colecao', e)}
-              className={`text-[11px] uppercase tracking-[0.24em] font-sans transition-colors duration-200 ${
-                activeSection === 'colecao' ? 'text-gold' : 'text-ivory hover:text-gold'
-              }`}
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary px-5 py-2.5 text-[10px]"
+              aria-label={`Falar no WhatsApp ${siteConfig.phone.display}`}
             >
-              A Coleção
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              WhatsApp
             </a>
-            <a
-              href="#loja"
-              onClick={(e) => handleNavClick('#loja', e)}
-              className={`text-[11px] uppercase tracking-[0.24em] font-sans transition-colors duration-200 ${
-                activeSection === 'loja' ? 'text-gold' : 'text-ivory hover:text-gold'
-              }`}
-            >
-              A Loja
-            </a>
-            <a
-              href="#destaques"
-              onClick={(e) => handleNavClick('#destaques', e)}
-              className={`text-[11px] uppercase tracking-[0.24em] font-sans transition-colors duration-200 ${
-                activeSection === 'destaques' ? 'text-gold' : 'text-ivory hover:text-gold'
-              }`}
-            >
-              Destaques
-            </a>
-            <a
-              href="#lookbook"
-              onClick={(e) => handleNavClick('#lookbook', e)}
-              className={`text-[11px] uppercase tracking-[0.24em] font-sans transition-colors duration-200 ${
-                activeSection === 'lookbook' ? 'text-gold' : 'text-ivory hover:text-gold'
-              }`}
-            >
-              Lookbook
-            </a>
-            <a
-              href="#catalogo"
-              onClick={(e) => handleNavClick('#catalogo', e)}
-              className={`text-[11px] uppercase tracking-[0.24em] font-sans transition-colors duration-200 ${
-                activeSection === 'catalogo' ? 'text-gold' : 'text-ivory hover:text-gold'
-              }`}
-            >
-              Catálogo
-            </a>
-
-            {/* Ícone de Busca / Lupa Fina */}
-            <button
-              onClick={handleToggleSearch}
-              className="text-ivory hover:text-gold transition-colors duration-200 p-2 focus:outline-none focus:ring-1 focus:ring-gold"
-              aria-label="Abrir pesquisa de peças"
-            >
-              <Search className="w-4 h-4 stroke-[1.5]" />
-            </button>
-
-            {/* Link WhatsApp Discreto com Linha */}
-            <button
-              onClick={handleWhatsAppClick}
-              className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] font-sans text-ivory hover:text-gold transition-colors duration-200 pl-4 border-l border-line focus:outline-none focus:ring-1 focus:ring-gold"
-              aria-label="Falar no WhatsApp oficial"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-gold stroke-[1.5]" />
-              <span>WhatsApp</span>
-            </button>
           </nav>
 
-          {/* Controles Mobile */}
-          <div className="flex items-center gap-4 lg:hidden">
-            <button
-              onClick={handleToggleSearch}
-              className="p-2 text-ivory hover:text-gold transition-colors focus:outline-none"
-              aria-label="Buscar no catálogo"
+          <div className="flex items-center gap-1 md:hidden">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full p-2.5 text-et-ink transition-colors hover:bg-et-surface"
+              aria-label={`Falar no WhatsApp ${siteConfig.phone.display}`}
             >
-              <Search className="w-4 h-4 stroke-[1.5]" />
-            </button>
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            </a>
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-ivory hover:text-gold transition-colors focus:outline-none"
-              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="rounded-full p-2.5 text-et-ink transition-colors hover:bg-et-surface"
+              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={menuOpen}
+              aria-controls="menu-mobile"
             >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6 stroke-[1.5]" />
+              {menuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="w-6 h-6 stroke-[1.5]" />
+                <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
           </div>
         </div>
-
-        {/* Dropdown de Busca Integrada */}
-        {searchOpen && (
-          <div className="bg-bg-raised border-t border-b border-line px-6 py-4 animate-fadeIn">
-            <div className="max-w-[1360px] mx-auto">
-              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3">
-                <Search className="w-4 h-4 text-stone stroke-[1.5]" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar por vestido, tricô, cor ou detalhe..."
-                  className="w-full bg-transparent border-none text-ivory placeholder-stone text-sm focus:outline-none font-sans"
-                />
-                <button
-                  type="submit"
-                  className="btn-thread-dark !py-2 !px-4 text-[10px]"
-                >
-                  Filtrar →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(false)}
-                  className="text-stone hover:text-ivory text-xs px-2"
-                >
-                  ✕
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* Menu Mobile em Tela Cheia (Fundo Preto #0B0B0A, Tipografia Serifada Grande) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-30 bg-bg-base flex flex-col justify-between px-8 py-24 lg:hidden animate-fadeIn">
-          <div className="flex flex-col gap-8 mt-6">
-            <span className="kicker-line-gold text-[10px] uppercase tracking-[0.26em] text-stone">
-              Navegação
-            </span>
-            <div className="flex flex-col gap-6">
-              {[
-                { label: 'A Coleção', href: '#colecao' },
-                { label: 'A Loja', href: '#loja' },
-                { label: 'Destaques', href: '#destaques' },
-                { label: 'Lookbook', href: '#lookbook' },
-                { label: 'Catálogo', href: '#catalogo' },
-                { label: 'Visite a Loja', href: '#visite' },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={(e) => handleNavClick(item.href, e)}
-                  className="font-serif text-3xl text-ivory hover:text-gold transition-colors tracking-wide"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </div>
+      {menuOpen ? (
+        <div
+          id="menu-mobile"
+          className="fixed inset-x-0 bottom-0 top-[72px] z-40 flex flex-col justify-between overflow-y-auto bg-et-bg px-6 py-8 md:hidden motion-safe:animate-fade-in"
+        >
+          <nav className="flex flex-col gap-5" aria-label="Navegação mobile">
+            {siteConfig.nav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="font-serif text-3xl font-light tracking-wide text-et-ink transition-colors hover:text-et-muted"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-          <div className="pt-8 border-t border-line flex flex-col gap-4">
-            <button
-              onClick={handleWhatsAppClick}
-              className="btn-thread-dark w-full !py-4 justify-between"
+          <div className="mt-10 flex flex-col gap-3 border-t border-et-line pt-6">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full"
+              onClick={() => setMenuOpen(false)}
             >
-              <span>Consultar no WhatsApp</span>
-              <MessageCircle className="w-4 h-4 text-gold" />
-            </button>
-            <p className="text-xs text-stone text-center font-sans tracking-widest uppercase">
-              Monte Sião · Minas Gerais
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Falar no WhatsApp
+            </a>
+            <a
+              href={siteConfig.telUrl}
+              className="btn-outline w-full"
+              onClick={() => setMenuOpen(false)}
+            >
+              {siteConfig.phone.display}
+            </a>
+            <p className="text-center text-[11px] uppercase tracking-widest text-et-muted">
+              {siteConfig.address.city} - {siteConfig.address.state}
             </p>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 }

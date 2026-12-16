@@ -1,123 +1,87 @@
-# ATELIER — Malharia Contemporânea
-### Template Demonstrativo OpenPage · Luxury Knitwear Experience
+# Eliana Tricot
 
-[![Cloudflare Workers](https://img.shields.io/badge/Deploy-Cloudflare_Workers_Static_Assets-F38020?logo=cloudflare&logoColor=white)](https://openpage-template-atelier.mi-c-openheimer.workers.dev)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Three.js](https://img.shields.io/badge/Three.js-WebGL_3D-black?logo=three.js&logoColor=white)](https://threejs.org/)
-[![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger-88CE02?logo=greensock&logoColor=white)](https://gsap.com/)
+Site oficial da **Eliana Tricot**, malharia em Monte Sião (MG). Catálogo de peças em malha, contato direto pelo WhatsApp e redirecionamento seguro para anúncios no Mercado Livre e na Shopee.
 
----
+## Stack
 
-## 🌐 Demonstração Online
+- Next.js 15 (App Router) + React 19 + TypeScript (strict)
+- Tailwind CSS com tokens `et-*` em `src/app/globals.css` e `tailwind.config.ts`
+- GSAP + Lenis (rolagem suave com um único loop RAF) e Three.js apenas no Hero (chunk lazy, desativado em mobile/reduced-motion)
+- Neon Postgres via `@neondatabase/serverless` (HTTP)
+- Cloudflare Workers via `@opennextjs/cloudflare`
+- Fontes Cormorant Garamond e Inter via `next/font/google`
 
-- **Link oficial no Cloudflare:** [https://openpage-template-atelier.mi-c-openheimer.workers.dev](https://openpage-template-atelier.mi-c-openheimer.workers.dev)
-- **Repositório GitHub:** [https://github.com/MIGUEL487/openpage-template-atelier](https://github.com/MIGUEL487/openpage-template-atelier)
+## Estrutura
 
----
+```
+db/
+  migrations/0001_init.sql   # schema products, product_links, link_clicks + role eliana_app
+  seed.sql                   # catálogo inicial (Polo Open Knit — Bege Areia)
+public/                      # ícones, logo, og-image, manifest, _headers
+src/
+  app/                       # layout, home, /privacidade, /robots.txt, /sitemap.xml, /go/[slug]/[marketplace]
+  components/                # seções, cards, modal, efeito Three.js do Hero
+  config/site.ts             # fonte única de dados do negócio e derivados
+  data/fallback-products.ts  # contingência local quando DATABASE_URL não está definida
+  lib/                       # db, produtos, validação de marketplace, formatação
+  middleware.ts              # CSP com nonce por requisição
+scripts/verify-deploy.mjs    # checagem pós-deploy (headers, páginas, /go)
+```
 
-## 🏛️ Conceito e Direção Criativa
+## Desenvolvimento
 
-O **ATELIER — Malharia Contemporânea** é um modelo demonstrativo de alta costura desenvolvido para a plataforma **OpenPage**, concebido para ateliês, tecelagens autorais e malharias finas.
-
-- **Estética:** *Quiet Luxury Meets Digital Art* — inspirada no acabamento editorial de marcas como COS, Jacquemus e The Row.
-- **Paleta Cromática:**
-  - Off-white (`#F6F3ED`) e Cru (`#FAF8F5`)
-  - Bege areia mineral (`#D9C8B3`)
-  - Preto suave (`#20201E`) e Grafite profundo (`#161615`)
-  - Cinza pedra quente (`#89847E`)
-- **Tipografia:** Contraste intencional entre o classicismo da família serif *Cormorant Garamond* nos títulos e a precisão técnica da *Inter* no corpo e microdados.
-- **Arquitetura Comercial:** Foco em consultoria sob medida e catálogo com geração de mensagens contextuais de WhatsApp. **Não há checkout nem carrinho financeiro**, respeitando o modelo de atendimento próximo e consultivo de ateliês de luxo.
-
----
-
-## 🧵 The Fabric — Experiência 3D com Three.js
-
-O elemento central da experiência é a seção interativa **The Fabric**, desenvolvida com **Three.js** e shaders GLSL personalizados:
-
-1. **Simulação de Tecido em Tempo Real:** Geometria deformada proceduralmente via vertex shader com ondas harmônicas sobrepostas, simulando o comportamento tátil de uma manta de cashmere ou lã merino.
-2. **Microtextura & Sheen:** Fragment shader com cálculo de difusão aveludada (*Half-Lambert*) e iluminação especular (*Fresnel*) para reproduzir o brilho sedoso das fibras naturais.
-3. **Sincronização com ScrollTrigger:** A torção, rotação da câmera e o drapeado do tecido respondem ao avanço do scroll do visitante.
-4. **Interação com Ponteiro:** O tecido reage suavemente à passagem do cursor ou toque em dispositivos móveis.
-5. **Eficiência Energética:** O loop de animação é automaticamente pausado via `IntersectionObserver` quando a seção sai do campo de visão.
-
----
-
-## ⚡ Motion Design & Rolagem Fluida
-
-- **GSAP 3 + ScrollTrigger:** Transições cinematográficas de entrada no hero com máscaras de clipping, revelações por linha de texto e efeitos de parallax nos editoriais do lookbook.
-- **Lenis Smooth Scroll:** Rolagem inercial de alta precisão sincronizada ao ticker do GSAP (`gsap.ticker.add((time) => lenis.raf(time * 1000))`), garantindo um único loop RAF sem engasgos.
-- **Acessibilidade:** Suporte total a `prefers-reduced-motion`, com degradação graciosa para transições instantâneas quando solicitado pelo sistema operacional.
-
----
-
-## 📦 Stack Tecnológica
-
-| Camada | Tecnologia |
-|---|---|
-| Framework | Next.js 15 (Exportação Estática) |
-| Biblioteca UI | React 19 & TypeScript |
-| Estilização | Tailwind CSS |
-| Motor 3D | Three.js (WebGL com Custom Shaders) |
-| Coreografia de Movimento | GSAP 3 & ScrollTrigger |
-| Rolagem Suave | Lenis |
-| Ícones | Lucide React |
-| Deploy & Edge CDN | Cloudflare Workers Static Assets |
-
----
-
-## 🚀 Como Rodar Localmente
-
-### Pré-requisitos
-- Node.js 18+ (recomendado Node 20 ou 22)
-- npm ou pnpm
-
-### Passos
+Requisitos: Node.js 22+.
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/MIGUEL487/openpage-template-atelier.git
-cd openpage-template-atelier
-
-# 2. Instalar dependências
 npm install
-
-# 3. Rodar em ambiente de desenvolvimento
+cp .env.example .env.local   # preencha NEXT_PUBLIC_SITE_URL e DATABASE_URL
 npm run dev
-
-# Acesse no navegador: http://localhost:3000
 ```
 
-### Build e Exportação Estática
+Sem `DATABASE_URL`, o catálogo usa o fallback local de `src/data/fallback-products.ts` e `/go/*` responde 404 genérico.
+
+### Scripts
+
+| Script | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run lint` | ESLint (`next/core-web-vitals`), zero warnings |
+| `npm run typecheck` | `tsc --noEmit` com `strict` e `noUncheckedIndexedAccess` |
+| `npm run build` | Build de produção do Next.js |
+| `npm run format` / `format:check` | Prettier |
+| `npm run build:cf` | Build OpenNext para Cloudflare Workers |
+| `npm run preview` | Preview local do Worker |
+| `npm run upload` / `deploy` | Upload de versão / deploy em produção |
+| `npm run verify:deploy -- <URL>` | Verifica headers, páginas e `/go` em um deploy |
+
+## Banco de dados (Neon)
+
+1. Crie uma branch de migração no projeto Neon.
+2. Aplique `db/migrations/0001_init.sql` e depois `db/seed.sql` na branch de migração; valide.
+3. Aplique os mesmos arquivos na branch principal.
+4. Defina uma senha forte para o role `eliana_app` (somente leitura em `products`/`product_links`, insert em `link_clicks`) fora do repositório.
+5. Use a connection string **pooled** com `sslmode=require` do role `eliana_app` como secret `DATABASE_URL` no Cloudflare. Nunca commite essa string.
+
+## Cloudflare (OpenNext)
 
 ```bash
-npm run build
-```
-O build estático otimizado é gerado na pasta `./out`.
-
----
-
-## ☁️ Deploy no Cloudflare
-
-O projeto está configurado para publicação no Cloudflare via **Wrangler**:
-
-```bash
-npx wrangler deploy --config wrangler.json
+npx wrangler secret put DATABASE_URL
+npm run build:cf
+npm run upload   # versão de preview
+npm run deploy   # promoção para produção
 ```
 
-A configuração em `wrangler.json` utiliza **Workers Static Assets**, entregando todos os recursos com cache global e latência mínima.
+Configure `NEXT_PUBLIC_SITE_URL` com o domínio final antes do deploy de produção. O Worker `eliana-tricot` usa `nodejs_compat` e assets estáticos do OpenNext.
 
----
+### Cabeçalhos e segurança
 
-## 📷 Licenças e Atribuição de Ativos
+- CSP com nonce por requisição em `src/middleware.ts`; demais headers em `next.config.ts` e `public/_headers` (assets).
+- HSTS, `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy` e `COOP: same-origin`.
+- `/go/[slug]/[marketplace]` valida slug, enum de marketplace e allowlist de hosts (`mercadolivre.com.br`, `meli.la`, `shopee.com.br`, `shp.ee`), apenas `https`, sem credenciais/portas incomuns/homógrafos. Registra apenas produto + marketplace em `link_clicks` (sem IP, user-agent ou cookies).
+- Rate limit para `/go/*` deve ser configurado no Cloudflare quando houver zona/domínio próprio.
 
-- **Fotografia:** Todas as imagens editoriais de moda e tecelagem foram obtidas de criadores licenciados no Unsplash (uso comercial e não comercial livre).
-- **Copywriting:** Todos os textos, nomes de produtos, categorias, manifestos e descrições técnicas foram criados exclusivamente para este projeto em português brasileiro (`pt-BR`).
+## Conteúdo
 
----
-
-## ✒️ Créditos
-
-- **Projeto:** OpenPage — Template A: ATELIER
-- **Desenvolvimento:** [MIGUEL487](https://github.com/MIGUEL487)
-- **Licença:** MIT
+- Dados do negócio: `src/config/site.ts` é a única fonte de verdade (endereço, telefone, WhatsApp, mapa).
+- Fotos reais de produtos: colocar arquivos em `public/images/...` (mesma origem, exigido pela CSP) e preencher `image_url` no banco com o caminho iniciado por `/`.
+- Preço, composição, tamanhos, cores adicionais e links de marketplace são cadastrados no banco (`products` e `product_links`).

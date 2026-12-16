@@ -1,122 +1,109 @@
-import https from 'https';
+#!/usr/bin/env node
+/**
+ * Verificação pós-deploy (preview ou produção).
+ * Uso: node scripts/verify-deploy.mjs <URL>
+ * Confere status, headers de segurança, CSP com nonce, robots, sitemap,
+ * manifest, OG image, /privacidade e o comportamento de /go (404 genérico).
+ */
 
-const BASE_URL = 'https://openpage-template-atelier.mi-c-openheimer.workers.dev';
-
-function fetchUrl(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, (res) => {
-      let data = '';
-      res.on('data', (chunk) => (data += chunk));
-      res.on('end', () =>
-        resolve({
-          statusCode: res.statusCode,
-          headers: res.headers,
-          body: data,
-        })
-      );
-    }).on('error', reject);
-  });
+const baseUrl = process.argv[2];
+if (!baseUrl) {
+  console.error('Uso: node scripts/verify-deploy.mjs <URL>');
+  process.exit(2);
 }
 
-async function verify() {
-  console.log(`Verifying deployment at ${BASE_URL}...\n`);
+const url = baseUrl.replace(/\/+$/, '');
+let failures = 0;
 
-  // 1. Root HTML
-  const root = await fetchUrl(`${BASE_URL}/`);
-  console.log(`[1] Root status code: ${root.statusCode}`);
-  if (root.statusCode !== 200) {
-    throw new Error(`Expected status 200, got ${root.statusCode}`);
-  }
+function check(name, condition, detail = '') {
+  const status = condition ? 'OK  ' : 'FALHA';
+  if (!condition) failures += 1;
+  console.log(`[${status}] ${name}${detail ? ` — ${detail}` : ''}`);
+}
 
-  // 2. Check X-Robots-Tag header (noindex, nofollow nos headers)
-  const xRobots = root.headers['x-robots-tag'];
-  console.log(`[2] X-Robots-Tag header: ${xRobots}`);
-  if (!xRobots || !xRobots.includes('noindex')) {
-    console.warn(`WARNING: X-Robots-Tag missing noindex: ${xRobots}`);
-  } else {
-    console.log(`✓ X-Robots-Tag present and correct (noindex, nofollow)`);
-  }
+async function fetchPath(path, init) {
+  return fetch(`${url}${path}`, { redirect: 'manual', ...init });
+}
 
-  // 3. Required brand texts and sections
-  const requiredTexts = [
-    'PRECIOZA',
-    'Monte Sião',
-    'Alta Malharia',
-    'Peças para viver',
-    'bem vestida',
-    'Tecidos que vestem bem',
-    'Uma Experiência Próxima',
-    'Seleção da Estação',
-    'Caderno Editorial',
-    'Harmonia entre fios',
-    'Catálogo de Malharia',
-    'Visite nosso espaço',
-    'Juscelino Kubitscheck de Oliveira, 602',
-    'preciozastore',
-    '99228-7718',
-  ];
+async function main() {
+  const home = await fetchPath('/');
+  const html = await home.text();
+  const csp = home.headers.get('content-security-policy') ?? '';
 
-  for (const str of requiredTexts) {
-    if (root.body.includes(str)) {
-      console.log(`✓ HTML contains expected text: "${str}"`);
-    } else {
-      console.warn(`⚠ Missing text in HTML: "${str}"`);
-    }
-  }
+  check('GET / responde 200', home.status === 200, String(home.status));
+  check('Content-Type HTML', (home.headers.get('content-type') ?? '').includes('text/html'));
+  check('CSP presente', csp.length > 0);
+  check('CSP usa nonce', /script-src 'self' 'nonce-[^']+'/.test(csp));
+  check('CSP sem unsafe-eval em produção', !csp.includes("'unsafe-eval'"));
+  check('CSP frame-src Google Maps', csp.includes('frame-src https://www.google.com'));
+  check('CSP upgrade-insecure-requests', csp.includes('upgrade-insecure-requests'));
+  check(
+    'HSTS presente',
+    /max-age=63072000/.test(home.headers.get('strict-transport-security') ?? ''),
+  );
+  check('X-Content-Type-Options nosniff', home.headers.get('x-content-type-options') === 'nosniff');
+  check('X-Frame-Options SAMEORIGIN', home.headers.get('x-frame-options') === 'SAMEORIGIN');
+  check(
+    'Referrer-Policy',
+    home.headers.get('referrer-policy') === 'strict-origin-when-cross-origin',
+  );
+  check('Permissions-Policy', (home.headers.get('permissions-policy') ?? '').length > 0);
+  check('COOP same-origin', home.headers.get('cross-origin-opener-policy') === 'same-origin');
+  check('X-Powered-By removido', !home.headers.has('x-powered-by'));
+  check('Sem X-Robots-Tag noindex', !home.headers.has('x-robots-tag'));
+  check('Sem marca antiga no HTML', !/atelier|precioza|openpage/i.test(html));
+  check('Polo Open Knit presente', html.includes('Polo Open Knit'));
+  check('JSON-LD ClothingStore presente', html.includes('"@type":"ClothingStore"'));
+  check(
+    'Sem links externos de marketplace no HTML',
+    !/mercadolivre\.com\.br|shopee\.com\.br/.test(html),
+  );
 
-  // 4. Forbidden texts: no fake demo banner / no fake claims
-  const forbiddenTexts = [
-    'Proposta Conceitual Não Oficial',
-    'sem vínculo com a Precioza',
-    'Demonstração Conceitual Não Oficial',
-    'Ambiente de estudo e validação sem vínculo comercial ativo',
-  ];
-
-  for (const forbidden of forbiddenTexts) {
-    if (root.body.includes(forbidden)) {
-      throw new Error(`CRITICAL: Found forbidden demo notice in HTML: "${forbidden}"`);
-    } else {
-      console.log(`✓ Verified removal of demo notice: "${forbidden}"`);
-    }
-  }
-
-  // 5. Assets check
-  const assets = [
-    '/brands/precioza/processed/precioza-logo-script-dourado.png',
-    '/brands/precioza/processed/precioza-logo-disco.png',
-    '/brands/precioza/processed/precioza-vestido-creme-cinto.webp',
-    '/brands/precioza/processed/precioza-vestido-rosa.webp',
-    '/brands/precioza/processed/precioza-macacao-marinho.webp',
-    '/brands/precioza/processed/precioza-conjunto-listrado.webp',
-    '/brands/precioza/processed/precioza-vestido-ondas.webp',
-    '/brands/precioza/processed/precioza-trico-cores-arara.webp',
-    '/brands/precioza/processed/precioza-croche-detalhe-2.webp',
-    '/brands/precioza/processed/precioza-vestido-rosa-costas.webp',
-    '/brands/precioza/processed/precioza-croche-detalhe.webp',
-    '/brands/precioza/processed/precioza-trico-pecas-arara.webp',
-    '/brands/precioza/processed/precioza-trico-conjunto-vitrine.webp',
-    '/brands/precioza/processed/precioza-vestido-creme-detalhe.webp',
-    '/brands/precioza/processed/precioza-loja-entrada.webp',
-    '/brands/precioza/processed/precioza-arara-interior.webp',
-    '/brands/precioza/processed/precioza-cliente-sacolas.webp',
+  for (const path of [
+    '/privacidade',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/site.webmanifest',
+    '/og-image.png',
+    '/logo-bege.svg',
+    '/icon-512.png',
     '/favicon.ico',
-    '/apple-touch-icon.png',
-    '/icon-192.png',
-    '/brands/precioza/processed/manifest.json',
-  ];
-
-  for (const asset of assets) {
-    const res = await fetchUrl(`${BASE_URL}${asset}`);
-    if (res.statusCode !== 200) {
-      throw new Error(`Asset ${asset} failed with status ${res.statusCode}`);
+  ]) {
+    const res = await fetchPath(path);
+    check(`GET ${path}`, res.status === 200, String(res.status));
+    if (path === '/robots.txt') {
+      const text = await res.text();
+      check('robots.txt bloqueia /go/', /Disallow: \/go\//i.test(text));
     }
   }
-  console.log(`✓ All ${assets.length} core image and metadata assets respond with status 200`);
 
-  console.log('\n🎉 ALL VERIFICATION CHECKS PASSED WITH 100% COMPLIANCE!');
+  const goInvalid = await fetchPath('/go/slug-invalido/mercadolivre');
+  check('/go sem link responde 404 genérico', goInvalid.status === 404, String(goInvalid.status));
+  check('404 de /go sem vazar detalhes', !(await goInvalid.text()).match(/DATABASE_URL|postgres/i));
+  check('/go não é indexável', (goInvalid.headers.get('cache-control') ?? '').includes('no-store'));
+
+  const goBadSlug = await fetchPath('/go/INVALID!/mercadolivre');
+  check('/go rejeita slug inválido', goBadSlug.status === 404, String(goBadSlug.status));
+
+  const goBadMarket = await fetchPath('/go/polo-open-knit-bege-areia/amazon');
+  check(
+    '/go rejeita marketplace fora do enum',
+    goBadMarket.status === 404,
+    String(goBadMarket.status),
+  );
+
+  const unknown = await fetchPath('/rota-inexistente');
+  check('Rota desconhecida responde 404', unknown.status === 404, String(unknown.status));
+
+  console.log(
+    failures === 0
+      ? '\nTodas as verificações passaram.'
+      : `\n${failures} verificação(ões) falharam.`,
+  );
+  process.exit(failures === 0 ? 0 : 1);
 }
 
-verify().catch((err) => {
-  console.error('Verification failed:', err);
+main().catch((error) => {
+  console.error(error);
   process.exit(1);
 });

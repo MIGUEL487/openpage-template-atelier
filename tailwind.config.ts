@@ -1,57 +1,46 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/config/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./src/**/*.{ts,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        // Paleta Clara — Marfim / Palha / Taupe / Rosé / Malva / Sálvia
-        'bg-base': '#FFF8E8',      // marfim — fundo principal
-        'bg-raised': '#F7F3E6',    // creme — cards, painéis elevados
-        'bg-soft': '#E6DCC8',      // palha — superfícies de apoio, inputs
-        'line': '#D9CFBF',         // divisor sutil 1px sobre claro
-        'gold': '#C9B2A6',         // taupe — acento primário
-        'gold-light': '#DCC7C8',   // rosé — hover, realces suaves
-        'gold-deep': '#BFA4B1',    // malva — kickers, linhas finas
-        'fresh': '#7E9A86',        // sálvia — selos, badges
-        'cool': '#6F7A86',         // azul-cinza — links, tags secundárias
-        'ivory': '#F7F3E6',        // creme (seção coleção / lookbook)
-        'ivory-line': '#E6DCC8',   // palha como linha sobre creme
-        'ink': '#2E2A27',          // carvão — texto principal
-        'ink-soft': '#6F7A86',     // azul-cinza — texto secundário
-        'stone-warm': '#A39B8E',   // texto sobre escuro (se houver seção escura)
-
-        // Retrocompatibilidade
-        atelier: {
-          bg: '#FFF8E8',
-          ecru: '#F7F3E6',
-          sand: '#C9B2A6',
-          stone: '#A39B8E',
-          noir: '#2E2A27',
-          dark: '#2E2A27',
-          border: '#D9CFBF',
-          subtle: '#E6DCC8',
+        // Design system Eliana Tricot — paleta clara (espelhada em globals.css)
+        et: {
+          bg: '#FBF8F3',
+          surface: '#F4EEE3',
+          sand: '#DFC9A5',
+          'sand-deep': '#BFA074',
+          ink: '#2A2520',
+          muted: '#6F655A',
+          line: '#E9E0D1',
         },
       },
       fontFamily: {
-        serif: ['var(--font-cormorant)', 'Cormorant Garamond', 'Didot', 'Georgia', 'serif'],
-        sans: ['var(--font-inter)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['var(--font-cormorant)', 'Georgia', 'serif'],
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
-        widest: '0.22em',
-        ultra: '0.26em',
+        widest: '0.2em',
+        ultra: '0.28em',
       },
-      transitionTimingFunction: {
-        editorial: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      keyframes: {
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'dialog-in': {
+          from: { opacity: '0', transform: 'translateY(12px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 0.25s ease-out both',
+        'dialog-in': 'dialog-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both',
       },
     },
   },
   plugins: [],
 };
 
-export default config;   
+export default config;

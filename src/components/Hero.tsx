@@ -1,260 +1,103 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MessageCircle } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { useLenis } from '@/components/SmoothScroll';
+import Logo from './Logo';
 
-interface HeroProps {
-  mode?: 'mosaic' | 'single';
-}
+const HeroFabricDrape = dynamic(() => import('./HeroFabricDrape'), { ssr: false });
 
-export default function Hero({ mode = 'mosaic' }: HeroProps) {
+export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const titleLine1Ref = useRef<HTMLSpanElement>(null);
-  const titleLine2Ref = useRef<HTMLSpanElement>(null);
-  const kickerLineRef = useRef<HTMLSpanElement>(null);
-  const paragraphRef = useRef<HTMLParagraphElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const mosaicCol1Ref = useRef<HTMLDivElement>(null);
-  const mosaicCol2Ref = useRef<HTMLDivElement>(null);
-  const mosaicCol3Ref = useRef<HTMLDivElement>(null);
-
-  const { scrollTo } = useLenis();
-  const brand = siteConfig.brandContent;
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // 1. Reveal da Linha do Kicker
-      if (kickerLineRef.current) {
-        gsap.fromTo(
-          kickerLineRef.current,
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 1, ease: 'power3.out', delay: 0.1 }
-        );
-      }
-
-      // 2. Timeline de Revelação Editorial do Título com Máscara
-      const tl = gsap.timeline({
-        defaults: { ease: 'power3.out' },
-      });
-
-      tl.fromTo(
-        [titleLine1Ref.current, titleLine2Ref.current],
-        { yPercent: 110, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.14 },
-        0.25
+      gsap.fromTo(
+        '[data-hero-reveal]',
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: 'power3.out',
+          stagger: 0.09,
+          delay: 0.08,
+          clearProps: 'transform',
+        },
       );
-
-      tl.fromTo(
-        paragraphRef.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9 },
-        0.55
-      );
-
-      tl.fromTo(
-        ctaRef.current,
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8 },
-        0.75
-      );
-
-      // 3. Revelação das Colunas de Fotos (Clip-path Inset)
-      const cols = [mosaicCol1Ref.current, mosaicCol2Ref.current, mosaicCol3Ref.current].filter(Boolean);
-      if (cols.length > 0) {
-        tl.fromTo(
-          cols,
-          {
-            clipPath: 'inset(100% 0% 0% 0%)',
-            scale: 1.05,
-            opacity: 0,
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1,
-            opacity: 1,
-            duration: 1.2,
-            stagger: 0.12,
-            ease: 'power3.inOut',
-          },
-          0.35
-        );
-
-        // 4. Parallax Suave e Contido nas Colunas ao Rolar
-        if (mosaicCol1Ref.current) {
-          gsap.to(mosaicCol1Ref.current, {
-            y: -28,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.2,
-            },
-          });
-        }
-        if (mosaicCol2Ref.current) {
-          gsap.to(mosaicCol2Ref.current, {
-            y: 22,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.2,
-            },
-          });
-        }
-        if (mosaicCol3Ref.current) {
-          gsap.to(mosaicCol3Ref.current, {
-            y: -20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.2,
-            },
-          });
-        }
-      }
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [mode]);
-
-  const handleCtaClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollTo('#colecao', { offset: -80, duration: 1.2 });
-  };
-
-  const mosaicImages = brand.hero.mosaicImages || [];
-  const img1 = mosaicImages[0] || brand.hero.image;
-  const img2 = mosaicImages[1] || brand.hero.image;
-  const img3 = mosaicImages[2] || brand.hero.image;
+  }, []);
 
   return (
     <section
       ref={sectionRef}
-      id="hero"
-      className="relative w-full min-h-[85vh] lg:min-h-[92vh] flex items-center bg-bg-base overflow-hidden pt-[74px]"
+      id="inicio"
+      className="relative isolate scroll-mt-24 overflow-hidden border-b border-et-line bg-gradient-to-b from-et-bg via-et-bg to-et-surface/70"
     >
-      {/* Container Principal */}
-      <div className="relative w-full max-w-[1360px] mx-auto px-6 md:px-12 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center z-10">
-        
-        {/* Bloco de Texto à Esquerda (~45% / 5 colunas desktop) */}
-        <div className="lg:col-span-5 flex flex-col justify-center z-20">
-          
-          {/* Kicker com Linha Fina Dourada */}
-          <div className="flex items-center gap-4 mb-6">
-            <span className="text-[11px] font-sans uppercase tracking-[0.26em] text-gold-light">
-              Alta Malharia · Monte Sião
-            </span>
-            <span
-              ref={kickerLineRef}
-              className="inline-block w-14 h-[1px] bg-gold-deep origin-left"
-            />
-          </div>
+      <HeroFabricDrape />
 
-          {/* Título Gigante em 2 Linhas com Máscara de Revelação */}
-          <h1 className="font-serif font-light text-ivory tracking-tight text-[44px] sm:text-[56px] md:text-[68px] lg:text-[76px] xl:text-[84px] leading-[0.98] mb-6">
-            <span className="block overflow-hidden">
-              <span ref={titleLine1Ref} className="block motion-ready">
-                Peças para viver
-              </span>
-            </span>
-            <span className="block overflow-hidden">
-              <span ref={titleLine2Ref} className="block italic text-gold-light motion-ready">
-                bem vestida.
-              </span>
-            </span>
-          </h1>
-
-          {/* Parágrafo Descritivo em Serifada Elegante */}
-          <p
-            ref={paragraphRef}
-            className="font-serif italic text-ivory/80 text-[17px] md:text-[19px] leading-relaxed max-w-md mb-8 motion-ready"
-          >
-            Moda feminina e tricô para o dia a dia e para as ocasiões, com conforto e presença singular.
-            Conheça a produção autoral de Monte Sião.
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-32 md:px-8 md:pb-28 md:pt-40 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p data-hero-reveal className="kicker">
+            Malharia · {siteConfig.address.city} - {siteConfig.address.state}
           </p>
 
-          {/* CTA Botão Retangular com Cantos Retos e Borda Fina */}
-          <div ref={ctaRef} className="flex items-center gap-4 motion-ready">
+          <h1
+            data-hero-reveal
+            className="mt-6 font-serif text-5xl font-light leading-[1.02] tracking-tight text-et-ink sm:text-6xl lg:text-7xl"
+          >
+            Malha leve,
+            <br />
+            <span className="italic text-et-muted">presença serena.</span>
+          </h1>
+
+          <p
+            data-hero-reveal
+            className="mt-7 max-w-xl text-base leading-relaxed text-et-muted md:text-lg"
+          >
+            Peças em malha em tons neutros, pensadas para acompanhar o dia a dia com conforto e
+            elegância. Conheça a Polo Open Knit Bege Areia e fale com a gente pelo WhatsApp.
+          </p>
+
+          <div data-hero-reveal className="mt-9 flex flex-wrap items-center gap-3">
+            <a href="#catalogo" className="btn-primary">
+              Ver a coleção
+            </a>
             <a
-              href="#colecao"
-              onClick={handleCtaClick}
-              className="btn-thread-dark group cursor-pointer"
+              href={siteConfig.whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline"
             >
-              <span>Ver a Coleção</span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Falar no WhatsApp
             </a>
           </div>
+
+          <p data-hero-reveal className="mt-6 text-[11px] uppercase tracking-widest text-et-muted">
+            Atendimento pelo WhatsApp {siteConfig.phone.display}
+          </p>
         </div>
 
-        {/* Bloco Fotográfico à Direita (~55% / 7 colunas desktop) */}
-        <div className="lg:col-span-7 relative h-[440px] sm:h-[520px] md:h-[600px] lg:h-[680px] w-full flex items-center justify-end">
-          
-          {/* Gradiente de Fusão Suave no Fundo à Esquerda */}
-          <div className="absolute inset-y-0 left-0 w-32 md:w-48 bg-gradient-to-r from-bg-base via-bg-base/80 to-transparent z-10 pointer-events-none" />
-
-          {/* Painel de 3 Colunas de Fotos Verticais (Mosaico da Referência) */}
-          <div className="relative w-full h-full grid grid-cols-3 gap-2 md:gap-3">
-            
-            {/* Coluna 1 */}
-            <div
-              ref={mosaicCol1Ref}
-              className="relative h-full w-full overflow-hidden border border-line/40 bg-bg-raised motion-ready"
-            >
-              <Image
-                src={img1.src}
-                alt={img1.alt}
-                fill
-                priority
-                sizes="(max-width: 768px) 33vw, 240px"
-                className="object-cover object-center transition-transform duration-700 ease-out hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-base/60 via-transparent to-transparent pointer-events-none" />
-            </div>
-
-            {/* Coluna 2 */}
-            <div
-              ref={mosaicCol2Ref}
-              className="relative h-full w-full overflow-hidden border border-line/40 bg-bg-raised mt-4 md:mt-6 motion-ready"
-            >
-              <Image
-                src={img2.src}
-                alt={img2.alt}
-                fill
-                priority
-                sizes="(max-width: 768px) 33vw, 240px"
-                className="object-cover object-center transition-transform duration-700 ease-out hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-base/60 via-transparent to-transparent pointer-events-none" />
-            </div>
-
-            {/* Coluna 3 */}
-            <div
-              ref={mosaicCol3Ref}
-              className="relative h-full w-full overflow-hidden border border-line/40 bg-bg-raised motion-ready"
-            >
-              <Image
-                src={img3.src}
-                alt={img3.alt}
-                fill
-                priority
-                sizes="(max-width: 768px) 33vw, 240px"
-                className="object-cover object-center transition-transform duration-700 ease-out hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-base/60 via-transparent to-transparent pointer-events-none" />
+        <div data-hero-reveal className="lg:col-span-5">
+          <div
+            aria-hidden="true"
+            className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border border-et-line bg-et-surface"
+          >
+            <div className="pattern-waves absolute inset-0 opacity-70" />
+            <Logo className="absolute left-1/2 top-1/2 h-3/5 w-3/5 -translate-x-1/2 -translate-y-1/2 text-et-sand-deep/55" />
+            <div className="absolute inset-x-0 bottom-0 border-t border-et-line bg-et-bg/80 px-6 py-4 backdrop-blur-sm">
+              <p className="font-serif text-lg tracking-widest text-et-ink">{siteConfig.name}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-ultra text-et-muted">
+                Polo Open Knit · Bege Areia
+              </p>
             </div>
           </div>
         </div>

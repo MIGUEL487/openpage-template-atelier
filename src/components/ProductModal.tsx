@@ -1,275 +1,256 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
-import gsap from 'gsap';
-import { Product, ProductColor, ProductSize } from '@/types';
-import { siteConfig } from '@/config/site';
-import { useLenis } from '@/components/SmoothScroll';
-import { X, MessageCircle } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MessageCircle, X } from 'lucide-react';
+import type { Product } from '@/types';
+import { formatPrice } from '@/lib/format';
+import { productWhatsAppUrl } from '@/lib/products';
+import { useLenis } from './SmoothScroll';
+import MarketplaceLinks from './MarketplaceLinks';
+import ProductImage from './ProductImage';
 
 interface ProductModalProps {
   product: Product | null;
   onClose: () => void;
 }
 
+export default function ProductModal({ product, onClose }: ProductModalProps) {
+  if (!product) return null;
+  return <ProductModalDialog key={product.id} product={product} onClose={onClose} />;
+}
+
 function ProductModalDialog({ product, onClose }: { product: Product; onClose: () => void }) {
-  const { stop: stopLenis, start: startLenis } = useLenis();
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const modalContainerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousActiveElementRef = useRef<HTMLElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const { stop: stopScroll, start: startScroll } = useLenis();
 
-  const [selectedColor, setSelectedColor] = useState<ProductColor>(
-    product.colors[0] || { name: 'Padrão', hex: '#B19462' }
+  const [selectedColor, setSelectedColor] = useState<string | null>(
+    product.colors[0]?.name ?? null,
   );
-  const [selectedSize, setSelectedSize] = useState<ProductSize>(
-    product.availableSizes[0] || 'U'
-  );
-
-  const contextualMessage = siteConfig.whatsapp.generateProductMessage(
-    product.name,
-    selectedColor.name,
-    selectedSize,
-    product.id
-  );
-
-  const handleClose = () => {
-    if (modalContainerRef.current && backdropRef.current) {
-      gsap.to(modalContainerRef.current, {
-        y: 20,
-        opacity: 0,
-        scale: 0.98,
-        duration: 0.25,
-        ease: 'power2.in',
-      });
-      gsap.to(backdropRef.current, {
-        opacity: 0,
-        duration: 0.25,
-        ease: 'power2.in',
-        onComplete: onClose,
-      });
-    } else {
-      onClose();
-    }
-  };
+  const [selectedSize, setSelectedSize] = useState<string | null>(product.sizes[0] ?? null);
 
   useEffect(() => {
-    previousActiveElementRef.current = document.activeElement as HTMLElement;
-    stopLenis();
-    const originalOverflow = document.body.style.overflow;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const requestClose = useCallback(() => onCloseRef.current(), []);
+
+  useEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    if (backdropRef.current && modalContainerRef.current) {
-      gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
-      gsap.fromTo(
-        modalContainerRef.current,
-        { y: 30, opacity: 0, scale: 0.98 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: 'power3.out' }
-      );
-    }
-
+    stopScroll();
     closeButtonRef.current?.focus();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        handleClose();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        requestClose();
         return;
       }
 
-      if (e.key === 'Tab' && modalContainerRef.current) {
-        const focusables = modalContainerRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
+      if (event.key !== 'Tab' || !dialogRef.current) return;
 
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), summary, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-      startLenis();
-      if (previousActiveElementRef.current) {
-        previousActiveElementRef.current.focus();
-      }
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      startScroll();
+      previousFocusRef.current?.focus();
     };
-  }, []);
+  }, [requestClose, startScroll, stopScroll]);
 
-  const handleWhatsAppConsultation = () => {
-    const url = siteConfig.whatsapp.getWhatsAppUrl(contextualMessage);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  const hasMarketplaces = product.marketplaces.length > 0;
+  const whatsappUrl = productWhatsAppUrl(product, { color: selectedColor, size: selectedSize });
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-product-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8"
-    >
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div
-        ref={backdropRef}
-        onClick={handleClose}
-        className="fixed inset-0 bg-bg-base/85 backdrop-blur-sm"
+        className="fixed inset-0 bg-et-ink/40 backdrop-blur-sm motion-safe:animate-fade-in"
+        onClick={requestClose}
         aria-hidden="true"
       />
 
-      {/* Modal Box com Cantos Retos e Borda Fina de 1px */}
       <div
-        ref={modalContainerRef}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-modal-title"
+        tabIndex={-1}
         data-lenis-prevent
-        className="relative w-full max-w-4xl bg-bg-soft border border-line text-ivory z-10 max-h-[90vh] overflow-y-auto"
+        className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-3xl border border-et-line bg-et-bg text-et-ink shadow-sm motion-safe:animate-dialog-in sm:rounded-2xl"
       >
-        {/* Botão Fechar Reto */}
         <button
           ref={closeButtonRef}
-          onClick={handleClose}
-          className="absolute top-4 right-4 z-20 p-2 border border-line bg-bg-base text-ivory hover:text-gold hover:border-gold transition-colors focus:outline-none focus:ring-1 focus:ring-gold"
-          aria-label="Fechar detalhes da peça"
+          type="button"
+          onClick={requestClose}
+          className="absolute right-3 top-3 z-20 rounded-full border border-et-line bg-et-bg p-2 text-et-ink transition-colors hover:bg-et-surface"
+          aria-label="Fechar detalhes do produto"
         >
-          <X className="w-5 h-5 stroke-[1.5]" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 min-h-[460px]">
-          {/* Imagem do Produto Sem Borda e Cantos Retos */}
-          <div className="md:col-span-5 relative min-h-[360px] md:min-h-full bg-bg-raised border-b md:border-b-0 md:border-r border-line">
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 400px"
-              className="object-cover object-center filter contrast-[1.03] saturate-[0.96]"
-              style={{ objectPosition: product.objectPosition || 'center 20%' }}
-            />
-            <div className="absolute top-4 left-4 bg-bg-base/90 text-gold-light text-[10px] uppercase tracking-[0.24em] px-3 py-1 border border-line">
-              {product.categoryLabel}
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-12">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-3xl border-b border-et-line bg-et-surface sm:aspect-[3/4] md:col-span-5 md:aspect-auto md:min-h-[520px] md:rounded-l-2xl md:rounded-tr-none md:border-b-0 md:border-r">
+            <ProductImage src={product.imageUrl} alt={product.name} priority />
           </div>
 
-          {/* Especificações e Ação Direta para o WhatsApp */}
-          <div className="md:col-span-7 p-8 md:p-10 flex flex-col justify-between">
-            <div>
-              {/* Cabeçalho do Produto */}
-              <div className="border-b border-line pb-4 mb-6">
-                <span className="text-[10px] uppercase tracking-[0.26em] text-gold-deep font-sans block mb-1">
-                  Referência: {product.id}
-                </span>
-                <h3 id="modal-product-title" className="font-serif text-2xl sm:text-3xl text-ivory font-light">
-                  {product.name}
-                </h3>
-                <span className="font-serif italic text-sm text-stone block mt-1">
-                  {product.tagline}
-                </span>
-              </div>
-
-              <p className="text-[13px] text-stone leading-relaxed mb-6 font-sans">
-                {product.description}
+          <div className="flex flex-col gap-6 p-6 sm:p-8 md:col-span-7 md:p-10">
+            <div className="pr-10">
+              <p className="text-[10px] font-medium uppercase tracking-ultra text-et-muted">
+                {product.category ?? 'Malharia'}
               </p>
+              <h2
+                id="product-modal-title"
+                className="mt-2 font-serif text-3xl font-normal leading-tight text-et-ink sm:text-4xl"
+              >
+                {product.name}
+              </h2>
+              {product.description ? (
+                <p className="mt-4 text-sm leading-relaxed text-et-muted">{product.description}</p>
+              ) : null}
+            </div>
 
-              {/* Informações de Composição e Trama */}
-              <div className="p-4 bg-bg-base border border-line space-y-1.5 mb-6 text-xs text-stone font-sans">
-                <div>
-                  <strong className="text-ivory font-medium">Composição:</strong> {product.composition}
-                </div>
-                <div>
-                  <strong className="text-ivory font-medium">Acabamento / Trama:</strong> {product.gauge}
-                </div>
-                <div>
-                  <strong className="text-ivory font-medium">Origem:</strong> Malharia de Monte Sião - MG
-                </div>
+            <dl className="grid grid-cols-1 gap-3 rounded-xl border border-et-line bg-et-surface p-4 text-sm">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-et-muted">Preço</dt>
+                <dd className="font-medium text-et-ink">{formatPrice(product.priceCents)}</dd>
               </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-et-muted">Composição</dt>
+                <dd className="text-right text-et-ink">{product.composition ?? 'Consulte'}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-et-muted">Tamanhos</dt>
+                <dd className="text-right text-et-ink">
+                  {product.sizes.length > 0 ? product.sizes.join(' · ') : 'Consulte'}
+                </dd>
+              </div>
+            </dl>
 
-              {/* Seletor de Cores */}
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-sans uppercase tracking-[0.22em] text-stone">
-                    Tonalidade:
-                  </span>
-                  <span className="text-[11px] font-sans text-gold-light">
-                    {selectedColor.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
+            {product.colors.length > 0 ? (
+              <fieldset>
+                <legend className="text-[11px] font-medium uppercase tracking-widest text-et-muted">
+                  Cor{product.colors.length > 1 ? 'es' : ''}
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
                   {product.colors.map((color) => {
-                    const isSelected = selectedColor.name === color.name;
+                    const isSelected = selectedColor === color.name;
                     return (
                       <button
                         key={color.name}
-                        onClick={() => setSelectedColor(color)}
-                        className={`p-1 border transition-all ${
-                          isSelected ? 'border-gold' : 'border-line hover:border-stone'
-                        }`}
-                        title={color.name}
-                        aria-label={`Selecionar cor ${color.name}`}
+                        type="button"
+                        onClick={() => setSelectedColor(color.name)}
+                        aria-pressed={isSelected}
+                        disabled={product.colors.length === 1}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition-colors ${
+                          isSelected
+                            ? 'border-et-ink bg-et-bg text-et-ink'
+                            : 'border-et-line bg-et-bg text-et-muted hover:border-et-sand-deep'
+                        } disabled:cursor-default`}
                       >
                         <span
-                          className="block w-6 h-6 border border-black/40"
+                          className="h-4 w-4 rounded-full border border-et-line"
                           style={{ backgroundColor: color.hex }}
+                          aria-hidden="true"
                         />
+                        {color.name}
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
+            ) : null}
 
-              {/* Seletor de Tamanhos com Cantos Retos */}
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-sans uppercase tracking-[0.22em] text-stone">
-                    Tamanho Disponível:
-                  </span>
-                  <span className="text-[11px] font-sans text-stone">
-                    {selectedSize === 'U' ? 'Tamanho Único' : `Tamanho ${selectedSize}`}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {product.availableSizes.map((size) => {
+            {product.sizes.length > 1 ? (
+              <fieldset>
+                <legend className="text-[11px] font-medium uppercase tracking-widest text-et-muted">
+                  Tamanho
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {product.sizes.map((size) => {
                     const isSelected = selectedSize === size;
                     return (
                       <button
                         key={size}
+                        type="button"
                         onClick={() => setSelectedSize(size)}
-                        className={`px-4 py-2 text-xs font-sans transition-all border ${
+                        aria-pressed={isSelected}
+                        className={`min-w-11 rounded-full border px-4 py-2 text-xs transition-colors ${
                           isSelected
-                            ? 'bg-gold text-bg-base border-gold font-medium'
-                            : 'bg-bg-base text-stone hover:text-ivory border-line'
+                            ? 'border-et-ink bg-et-ink text-et-bg'
+                            : 'border-et-line bg-et-bg text-et-muted hover:border-et-sand-deep'
                         }`}
                       >
-                        {size === 'U' ? 'Único (U)' : size}
+                        {size}
                       </button>
                     );
                   })}
                 </div>
-              </div>
-            </div>
+              </fieldset>
+            ) : null}
 
-            {/* Ação: Botão WhatsApp Retangular com Mensagem Contextual */}
-            <div className="space-y-3 pt-6 border-t border-line">
-              <button
-                onClick={handleWhatsAppConsultation}
-                className="btn-thread-dark w-full !py-4 justify-center"
-              >
-                <MessageCircle className="w-4 h-4 text-gold" />
-                <span>Consultar Disponibilidade no WhatsApp</span>
-                <span>→</span>
-              </button>
-
-              <p className="text-[11px] text-stone text-center font-sans tracking-wide">
-                Atendimento direto com a consultoria da Precioza Tricot · Monte Sião - MG
+            <div className="mt-auto flex flex-col gap-3 border-t border-et-line pt-6">
+              {hasMarketplaces ? (
+                <>
+                  <MarketplaceLinks
+                    slug={product.slug}
+                    marketplaces={product.marketplaces}
+                    variant="modal"
+                  />
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-outline w-full"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    Falar no WhatsApp
+                  </a>
+                </>
+              ) : (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary w-full"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Falar no WhatsApp
+                </a>
+              )}
+              <p className="text-center text-[11px] text-et-muted">
+                Atendimento direto com a Eliana Tricot · Monte Sião - MG
               </p>
             </div>
           </div>
@@ -277,9 +258,4 @@ function ProductModalDialog({ product, onClose }: { product: Product; onClose: (
       </div>
     </div>
   );
-}
-
-export default function ProductModal({ product, onClose }: ProductModalProps) {
-  if (!product) return null;
-  return <ProductModalDialog product={product} onClose={onClose} key={product.id} />;
 }

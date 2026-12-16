@@ -1,136 +1,127 @@
-'use client';
-
-import Image from 'next/image';
+import { ArrowUp, MessageCircle } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { useLenis } from '@/components/SmoothScroll';
-import { Instagram, MapPin, MessageCircle } from 'lucide-react';
+import Logo from './Logo';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const brand = siteConfig.brandContent;
-  const { scrollTo } = useLenis();
-
-  const handleNavClick = (href: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollTo(href, { offset: -80, duration: 1.2 });
-  };
-
-  const handleWhatsApp = () => {
-    const url = siteConfig.whatsapp.getWhatsAppUrl(siteConfig.whatsapp.defaultMessage);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  const { address } = siteConfig;
 
   return (
-    <footer className="w-full bg-bg-base text-ivory border-t border-line pt-20 pb-14 px-6 md:px-12">
-      <div className="max-w-[1360px] mx-auto">
-        {/* Grid Principal do Rodapé */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-line items-start">
-          
-          {/* Coluna da Marca e Logo Script Dourado (~5 colunas) */}
-          <div className="md:col-span-5 space-y-6">
-            <div className="relative h-12 w-48">
-              <Image
-                src={brand.logo.scriptUrl || '/brands/precioza/processed/precioza-logo-script-dourado.png'}
-                alt={brand.name}
-                fill
-                sizes="192px"
-                className="object-contain object-left"
-              />
-            </div>
-
-            <p className="font-sans text-[13px] text-stone max-w-sm leading-relaxed">
-              {brand.description}
+    <footer className="border-t border-et-line bg-et-bg">
+      <div className="mx-auto max-w-6xl px-5 py-14 md:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <a
+              href="#inicio"
+              className="inline-flex items-center gap-3"
+              aria-label={`${siteConfig.name} — ir para o início`}
+            >
+              <Logo className="h-10 w-10 text-et-sand-deep" />
+              <span className="font-serif text-2xl tracking-widest text-et-ink">
+                {siteConfig.name}
+              </span>
+            </a>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-et-muted">
+              {siteConfig.description}
             </p>
-
-            <div className="space-y-3 pt-2 text-xs font-sans text-stone">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-gold flex-shrink-0 mt-0.5 stroke-[1.5]" />
-                <span>R. Juscelino Kubitscheck de Oliveira, 602, Centro · Monte Sião - MG</span>
-              </div>
-
-              <div className="flex items-center gap-4 pt-1">
-                <a
-                  href={siteConfig.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-stone hover:text-gold transition-colors"
-                >
-                  <Instagram className="w-4 h-4 text-gold" />
-                  <span>@preciozastore</span>
-                </a>
-
-                <button
-                  onClick={handleWhatsApp}
-                  className="inline-flex items-center gap-1.5 text-stone hover:text-gold transition-colors focus:outline-none"
-                >
-                  <MessageCircle className="w-4 h-4 text-gold" />
-                  <span>(35) 99228-7718</span>
-                </button>
-              </div>
-            </div>
+            <p className="mt-5 text-sm leading-relaxed text-et-muted">
+              {address.street}, {address.district}
+              <br />
+              {address.city} - {address.state}, {address.zip}
+            </p>
           </div>
 
-          {/* Coluna 1: Navegação Editorial (~3 colunas) */}
-          <div className="md:col-span-3 space-y-4">
-            <span className="text-[11px] uppercase tracking-[0.24em] text-gold-light font-sans block font-medium">
+          <nav className="md:col-span-3" aria-label="Navegação do rodapé">
+            <p className="text-[11px] font-medium uppercase tracking-ultra text-et-muted">
               Navegação
-            </span>
-            <ul className="space-y-3 text-xs font-sans text-stone">
-              {[
-                { label: 'A Coleção', href: '#colecao' },
-                { label: 'A Loja', href: '#loja' },
-                { label: 'Destaques', href: '#destaques' },
-                { label: 'Lookbook', href: '#lookbook' },
-                { label: 'Catálogo Completo', href: '#catalogo' },
-                { label: 'Visite a Boutique', href: '#visite' },
-              ].map((item) => (
+            </p>
+            <ul className="mt-4 space-y-3 text-sm">
+              {siteConfig.nav.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={(e) => handleNavClick(item.href, e)}
-                    className="hover:text-ivory transition-colors block py-0.5"
-                  >
+                  <a href={item.href} className="text-et-ink underline-offset-4 hover:underline">
                     {item.label}
                   </a>
                 </li>
               ))}
+              <li>
+                <a href="/privacidade" className="text-et-ink underline-offset-4 hover:underline">
+                  Política de Privacidade
+                </a>
+              </li>
             </ul>
-          </div>
+          </nav>
 
-          {/* Coluna 2: Atendimento & WhatsApp (~4 colunas) Fundo #141311 com Cantos Retos */}
-          <div className="md:col-span-4 space-y-4">
-            <span className="text-[11px] uppercase tracking-[0.24em] text-gold-light font-sans block font-medium">
-              Atendimento Consultivo
-            </span>
-            <div className="p-6 bg-bg-raised border border-line text-xs font-sans text-stone leading-relaxed space-y-3">
-              <p className="text-ivory font-medium">
-                Precioza Tricot · Alta Malharia Autoral
-              </p>
-              <p>
-                Dúvidas sobre disponibilidade, tamanhos ou detalhes de modelagem? Nossa equipe
-                está à disposição para orientar cada escolha via WhatsApp.
-              </p>
-              <div className="pt-3 border-t border-line">
-                <button
-                  onClick={handleWhatsApp}
-                  className="btn-thread-dark w-full !py-2.5 justify-center text-[10px]"
+          <div className="md:col-span-4">
+            <p className="text-[11px] font-medium uppercase tracking-ultra text-et-muted">
+              Contato
+            </p>
+            <ul className="mt-4 space-y-3 text-sm">
+              <li>
+                <a
+                  href={siteConfig.whatsappUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-et-ink underline-offset-4 hover:underline"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-gold" />
-                  <span>Iniciar Conversa no WhatsApp</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
+                  WhatsApp · {siteConfig.phone.display}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={siteConfig.telUrl}
+                  className="text-et-ink underline-offset-4 hover:underline"
+                >
+                  Telefone · {siteConfig.phone.display}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={siteConfig.mapsLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-et-ink underline-offset-4 hover:underline"
+                >
+                  Como chegar (Google Maps)
+                </a>
+              </li>
+              <li>
+                <a
+                  href={siteConfig.social.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-et-ink underline-offset-4 hover:underline"
+                >
+                  Instagram {siteConfig.social.instagram.handle}
+                </a>
+              </li>
+            </ul>
+            <a
+              href={siteConfig.whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary mt-6 px-5 py-2.5 text-[10px]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              Falar no WhatsApp
+            </a>
           </div>
         </div>
 
-        {/* Linha Inferior com Créditos */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone font-sans gap-4">
-          <p>© {currentYear} PRECIOZA TRICOT. Todos os direitos reservados.</p>
-          <div className="flex items-center gap-3 text-stone/80 text-[10px] uppercase tracking-widest">
-            <span>Monte Sião · Minas Gerais</span>
-            <span>—</span>
-            <span>Site por OpenPage</span>
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-et-line pt-6 text-xs text-et-muted sm:flex-row sm:items-center">
+          <p>
+            © {currentYear} {siteConfig.name}. Todos os direitos reservados.
+          </p>
+          <div className="flex items-center gap-5">
+            <span>
+              {address.city} - {address.state}
+            </span>
+            <a
+              href="#inicio"
+              className="inline-flex items-center gap-1.5 text-et-ink underline-offset-4 hover:underline"
+            >
+              Voltar ao topo
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
