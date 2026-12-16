@@ -48,7 +48,7 @@ export async function GET(
     if (!link) return notFoundResponse();
 
     // Defesa em profundidade: valida a URL armazenada antes do redirect.
-    if (!isAllowedMarketplaceUrl(link.url)) {
+    if (!isAllowedMarketplaceUrl(link.url, marketplace)) {
       console.error('[go] URL rejeitada pela allowlist de marketplaces');
       return notFoundResponse();
     }

@@ -9,6 +9,7 @@ export function buildStructuredData() {
     url: siteConfig.url,
     image: `${siteConfig.url}/og-image.png`,
     telephone: `+${siteConfig.phone.e164}`,
+    sameAs: [siteConfig.social.instagram.url],
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteConfig.address.street,
@@ -27,7 +28,7 @@ export function buildStructuredData() {
 export default function JsonLd({ nonce }: { nonce?: string }) {
   const json = JSON.stringify(buildStructuredData()).replace(/</g, '\\u003c');
   return (
-    <script type="application/ld+json" nonce={nonce}>
+    <script type="application/ld+json" nonce={nonce} suppressHydrationWarning>
       {json}
     </script>
   );

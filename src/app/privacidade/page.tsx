@@ -28,8 +28,8 @@ export default function PrivacyPage() {
           <h2 className="font-serif text-2xl text-et-ink">O que coletamos</h2>
           <p className="mt-3 text-et-muted">
             Este site não utiliza cookies de rastreamento, pixels de redes sociais nem ferramentas
-            de analytics de terceiros. Quando você clica em um dos links de marketplace (Mercado
-            Livre ou Shopee) exibidos no catálogo, registramos apenas a contagem anônima do clique —
+            de analytics de terceiros. Quando você clica em um dos links de marketplace (TikTok Shop
+            ou Shopee) exibidos no catálogo, registramos apenas a contagem anônima do clique —
             produto e marketplace —, sem armazenar endereço IP, dados do navegador ou qualquer
             identificador pessoal.
           </p>
@@ -59,9 +59,9 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-serif text-2xl text-et-ink">Links externos</h2>
           <p className="mt-3 text-et-muted">
-            Ao escolher &ldquo;Ver produto&rdquo;, você é direcionado para o anúncio da peça no
-            Mercado Livre ou na Shopee. O tratamento de dados nesses sites segue as políticas
-            próprias de cada plataforma.
+            Ao escolher &ldquo;Comprar no TikTok Shop&rdquo; ou &ldquo;Comprar na Shopee&rdquo;,
+            você é direcionado para o anúncio da peça na plataforma escolhida. O tratamento de dados
+            nesses sites segue as políticas próprias de cada plataforma.
           </p>
         </section>
 

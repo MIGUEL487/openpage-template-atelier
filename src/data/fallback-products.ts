@@ -1,4 +1,37 @@
-import type { Product } from '@/types';
+import type { Product, ProductImage } from '@/types';
+
+const POLO_IMAGES: ProductImage[] = [
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-02-retrato.webp',
+    thumbUrl: null,
+    alt: 'Polo Open Knit bege areia em retrato, com gola polo e decote V',
+  },
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-01-espelho.webp',
+    thumbUrl: null,
+    alt: 'Polo Open Knit bege areia em foto de espelho',
+  },
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente.webp',
+    thumbUrl: null,
+    alt: 'Polo Open Knit bege areia, vista frontal',
+  },
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-05-lateral.webp',
+    thumbUrl: null,
+    alt: 'Polo Open Knit bege areia, vista lateral',
+  },
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-06-costas.webp',
+    thumbUrl: null,
+    alt: 'Polo Open Knit bege areia, vista das costas',
+  },
+  {
+    url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-03-detalhes.webp',
+    thumbUrl: null,
+    alt: 'Ficha da Polo Open Knit Bege Areia: malha vazada, elegante casual',
+  },
+];
 
 /**
  * Catálogo mínimo de contingência: usado apenas se DATABASE_URL não estiver
@@ -17,7 +50,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
     priceCents: null,
     colors: [{ name: 'Bege Areia', hex: '#DFC9A5' }],
     sizes: [],
-    imageUrl: null,
+    images: POLO_IMAGES,
     featured: true,
     marketplaces: [],
   },

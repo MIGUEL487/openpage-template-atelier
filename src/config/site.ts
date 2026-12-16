@@ -44,10 +44,9 @@ export const siteConfig = {
     `https://wa.me/${phone.e164}?text=${encodeURIComponent(message)}`,
 
   social: {
-    // TODO(eliana): confirmar se o perfil do Instagram é este mesmo.
     instagram: {
-      handle: '@Eliane_malhass',
-      url: 'https://www.instagram.com/eliane_malhass/',
+      handle: '@eliana_malhas',
+      url: 'https://www.instagram.com/eliana_malhas/',
     },
   },
 
