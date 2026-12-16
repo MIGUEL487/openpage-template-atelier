@@ -14,12 +14,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const products = await getCatalog();
+  const highlight = products.find((product) => product.featured) ?? products[0];
 
   return (
     <>
       <Navbar />
       <main id="conteudo">
-        <Hero />
+        <Hero product={highlight} />
         <Manifesto />
         <Catalog products={products} />
         <About />

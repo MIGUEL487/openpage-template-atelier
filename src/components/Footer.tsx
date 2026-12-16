@@ -1,6 +1,6 @@
 import { ArrowUp, MessageCircle } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import Logo from './Logo';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -16,8 +16,8 @@ export default function Footer() {
               className="inline-flex items-center gap-3"
               aria-label={`${siteConfig.name} — ir para o início`}
             >
-              <Logo className="h-10 w-10 text-et-sand-deep" />
-              <span className="font-serif text-2xl tracking-widest text-et-ink">
+              <BrandLogo className="h-11 w-11" />
+              <span className="font-serif text-2xl tracking-[0.14em] text-et-ink">
                 {siteConfig.name}
               </span>
             </a>
@@ -38,13 +38,19 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className="text-et-ink underline-offset-4 hover:underline">
+                  <a
+                    href={item.href}
+                    className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
+                  >
                     {item.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="/privacidade" className="text-et-ink underline-offset-4 hover:underline">
+                <a
+                  href="/privacidade"
+                  className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
+                >
                   Política de Privacidade
                 </a>
               </li>
@@ -61,7 +67,7 @@ export default function Footer() {
                   href={siteConfig.whatsappUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-et-ink underline-offset-4 hover:underline"
+                  className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
                 >
                   WhatsApp · {siteConfig.phone.display}
                 </a>
@@ -69,7 +75,7 @@ export default function Footer() {
               <li>
                 <a
                   href={siteConfig.telUrl}
-                  className="text-et-ink underline-offset-4 hover:underline"
+                  className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
                 >
                   Telefone · {siteConfig.phone.display}
                 </a>
@@ -79,7 +85,7 @@ export default function Footer() {
                   href={siteConfig.mapsLinkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-et-ink underline-offset-4 hover:underline"
+                  className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
                 >
                   Como chegar (Google Maps)
                 </a>
@@ -89,7 +95,7 @@ export default function Footer() {
                   href={siteConfig.social.instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-et-ink underline-offset-4 hover:underline"
+                  className="text-et-ink underline-offset-4 transition-colors hover:text-et-sand-deep hover:underline"
                 >
                   Instagram {siteConfig.social.instagram.handle}
                 </a>
@@ -99,7 +105,8 @@ export default function Footer() {
               href={siteConfig.whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary mt-6 px-5 py-2.5 text-[10px]"
+              data-magnetic
+              className="btn-primary mt-6 min-h-11 px-5 py-2.5 text-[10px]"
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
               Falar no WhatsApp

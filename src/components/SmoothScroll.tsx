@@ -22,7 +22,7 @@ const LenisContext = createContext<LenisContextType>({
 
 export const useLenis = () => useContext(LenisContext);
 
-const NAV_OFFSET = -80;
+const NAV_OFFSET = -76;
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
@@ -58,17 +58,14 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
     const scheduleRefresh = () => {
       if (refreshTimeout) clearTimeout(refreshTimeout);
-      refreshTimeout = setTimeout(() => ScrollTrigger.refresh(), 150);
+      refreshTimeout = setTimeout(() => ScrollTrigger.refresh(), 160);
     };
 
     if (document.fonts) {
       document.fonts.ready.then(scheduleRefresh).catch(scheduleRefresh);
     }
-    if (document.readyState === 'complete') {
-      scheduleRefresh();
-    } else {
-      window.addEventListener('load', scheduleRefresh, { once: true });
-    }
+    window.addEventListener('load', scheduleRefresh, { once: true });
+    const initialRefresh = window.setTimeout(() => ScrollTrigger.refresh(), 300);
 
     // Rolagem suave para âncoras internas, compensando a navbar fixa.
     const handleAnchorClick = (event: MouseEvent) => {
@@ -96,6 +93,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     document.addEventListener('click', handleAnchorClick);
 
     return () => {
+      window.clearTimeout(initialRefresh);
       if (refreshTimeout) clearTimeout(refreshTimeout);
       document.removeEventListener('click', handleAnchorClick);
       gsap.ticker.remove(updateRaf);

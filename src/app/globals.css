@@ -16,11 +16,16 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background-color: var(--et-bg);
     color: var(--et-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -39,7 +44,7 @@
   body {
     background-color: var(--et-bg);
     color: var(--et-ink);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -67,13 +72,35 @@
   }
 }
 
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-et-ink bg-et-ink px-6 py-3 text-[11px] font-medium uppercase tracking-widest text-et-bg transition-colors duration-200 hover:bg-et-ink/90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-et-ink bg-et-ink px-6 py-3 text-[11px] font-medium uppercase tracking-widest text-et-bg transition-[background-color,border-color,color,opacity] duration-200 hover:bg-et-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-et-ink disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-et-ink/70 bg-transparent px-6 py-3 text-[11px] font-medium uppercase tracking-widest text-et-ink transition-colors duration-200 hover:border-et-ink hover:bg-et-surface disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-et-ink/70 bg-transparent px-6 py-3 text-[11px] font-medium uppercase tracking-widest text-et-ink transition-[background-color,border-color,color,opacity] duration-200 hover:border-et-ink hover:bg-et-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-et-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-sand {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-et-sand-deep bg-et-sand px-6 py-3 text-[11px] font-medium uppercase tracking-widest text-et-ink transition-[background-color,border-color,color,opacity] duration-200 hover:bg-et-sand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-et-ink;
   }
 
   .link-underline {
@@ -100,7 +127,125 @@
       repeating-linear-gradient(-45deg, transparent 0 7px, rgba(191, 160, 116, 0.1) 7px 8px);
   }
 
-  .pattern-waves {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 Q30 10 60 30 T120 30' fill='none' stroke='%23DFC9A5' stroke-opacity='0.35' stroke-width='1'/%3E%3C/svg%3E");
+  .cutout-panel {
+    background: radial-gradient(
+      110% 80% at 50% 18%,
+      #fbf8f3 0%,
+      var(--et-surface) 58%,
+      #ede3d2 100%
+    );
   }
+
+  .reveal-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+}
+
+/* Cursor customizado (apenas pointer: fine, sem reduced motion) */
+html.et-cursor-enabled,
+html.et-cursor-enabled a,
+html.et-cursor-enabled button,
+html.et-cursor-enabled [role='button'],
+html.et-cursor-enabled [data-cursor] {
+  cursor: none;
+}
+html.et-cursor-enabled input,
+html.et-cursor-enabled textarea,
+html.et-cursor-enabled select,
+html.et-cursor-enabled [contenteditable='true'] {
+  cursor: auto;
+}
+.et-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 120;
+  display: none;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+.et-cursor[data-visible='true'] {
+  display: flex;
+}
+.et-cursor-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--et-sand-deep);
+  background-color: rgba(223, 201, 165, 0.55);
+}
+.et-cursor-label {
+  position: relative;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--et-ink);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+/* Card de produto: spotlight */
+.product-card-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.4),
+    transparent 55%
+  );
+}
+.product-card-media:hover::after {
+  opacity: 1;
+}
+
+/* Carrossel */
+.carousel-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Marquee do hero */
+@keyframes et-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: et-marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Fio do hero */
+.hero-thread path {
+  vector-effect: non-scaling-stroke;
 }

@@ -3,6 +3,8 @@ import { headers } from 'next/headers';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
 import SmoothScroll from '@/components/SmoothScroll';
 import JsonLd from '@/components/JsonLd';
+import Preloader from '@/components/Preloader';
+import MotionEffects from '@/components/MotionEffects';
 import { siteConfig } from '@/config/site';
 import './globals.css';
 
@@ -87,7 +89,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Pular para o conteúdo
         </a>
         <JsonLd nonce={nonce} />
+        <Preloader />
         <SmoothScroll>{children}</SmoothScroll>
+        <MotionEffects />
       </body>
     </html>
   );
