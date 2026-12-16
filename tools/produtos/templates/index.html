@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painel de produtos · Eliana Tricot</title>
+    <style>
+      :root {
+        --bg: #fbf8f3;
+        --surface: #f4eee3;
+        --sand: #dfc9a5;
+        --sand-deep: #bfa074;
+        --ink: #2a2520;
+        --muted: #6f655a;
+        --line: #e9e0d1;
+        --ok: #2f6b46;
+        --err: #a23b2a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          'Inter',
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        font-size: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      .serif {
+        font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 24px;
+        background: rgba(251, 248, 243, 0.92);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(8px);
+      }
+      header h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: 0.04em;
+      }
+      header p {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      main {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: #fffdf9;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .card h2 {
+        margin: 0 0 14px;
+        font-size: 26px;
+      }
+      .card h3 {
+        margin: 20px 0 10px;
+        font-size: 20px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type='text'],
+      input[type='url'],
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 10px 12px;
+        font: inherit;
+        outline: none;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: var(--sand-deep);
+        box-shadow: 0 0 0 3px rgba(191, 160, 116, 0.18);
+      }
+      textarea {
+        min-height: 78px;
+        resize: vertical;
+      }
+      .row {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+        margin-bottom: 12px;
+      }
+      .row.one {
+        grid-template-columns: 1fr;
+      }
+      .field {
+        margin-bottom: 12px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: var(--bg);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+      .btn:hover {
+        opacity: 0.9;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn.outline {
+        background: transparent;
+        color: var(--ink);
+      }
+      .btn.sand {
+        background: var(--sand);
+        border-color: var(--sand-deep);
+        color: var(--ink);
+      }
+      .btn.small {
+        padding: 5px 11px;
+        font-size: 10px;
+      }
+      .btn.danger {
+        background: transparent;
+        border-color: #d9b3aa;
+        color: var(--err);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .status {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .status.err {
+        color: var(--err);
+      }
+      .dropzone {
+        border: 1.5px dashed var(--sand-deep);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 18px;
+        text-align: center;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .dropzone.over {
+        background: #efe4d1;
+        border-style: solid;
+      }
+      .photos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .photo {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+        padding: 8px;
+      }
+      .photo img {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--surface);
+        display: block;
+      }
+      .photo .cover-tag {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sand-deep);
+        font-weight: 700;
+      }
+      .photo .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 6px 0;
+      }
+      .photo .tools button {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 6px;
+        padding: 3px 6px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .photo input {
+        padding: 6px 8px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+      .color-row {
+        display: grid;
+        grid-template-columns: 1fr 42px auto;
+        gap: 8px;
+        margin-bottom: 8px;
+        align-items: center;
+      }
+      .color-row input[type='color'] {
+        width: 42px;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 2px;
+        background: var(--bg);
+      }
+      .sizes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .sizes label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg);
+        letter-spacing: 0.04em;
+        color: var(--ink);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 6px 0 4px;
+      }
+      .checks label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        color: var(--ink);
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .link-box {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: var(--bg);
+      }
+      .link-box .msg {
+        font-size: 12px;
+        margin-top: 5px;
+        min-height: 16px;
+      }
+      .link-box .msg.ok {
+        color: var(--ok);
+      }
+      .link-box .msg.err {
+        color: var(--err);
+      }
+      /* Preview */
+      .preview-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--bg);
+        max-width: 320px;
+      }
+      .preview-card .media {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        background: var(--surface);
+      }
+      .preview-card .media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .preview-card .body {
+        padding: 14px;
+      }
+      .preview-card .cat {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .preview-card .name {
+        margin: 4px 0 6px;
+        font-size: 22px;
+        line-height: 1.1;
+      }
+      .preview-card .desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .preview-card .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .preview-card .btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .preview-card .btns span {
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .preview-card .btns .primary {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .preview-card .btns .secondary {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+      .preview-card .btns .wa {
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+      /* Lista */
+      .product-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .product-item {
+        display: grid;
+        grid-template-columns: 58px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        background: var(--bg);
+      }
+      .product-item.editing {
+        border-color: var(--sand-deep);
+        box-shadow: 0 0 0 2px rgba(191, 160, 116, 0.16);
+      }
+      .product-item img {
+        width: 58px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .product-item .title {
+        font-weight: 600;
+      }
+      .product-item .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        margin-left: 6px;
+      }
+      .badge.on {
+        color: var(--ok);
+        border-color: #bcd6c4;
+      }
+      .badge.off {
+        color: var(--err);
+        border-color: #d9b3aa;
+      }
+      .item-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: flex-end;
+        max-width: 210px;
+      }
+      .logs {
+        background: var(--ink);
+        color: #f4eee3;
+        border-radius: 12px;
+        padding: 12px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        white-space: pre-wrap;
+        max-height: 240px;
+        overflow: auto;
+        display: none;
+        margin-top: 10px;
+      }
+      .logs.show {
+        display: block;
+      }
+      /* Modal preview */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(42, 37, 32, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        max-width: 820px;
+        width: 100%;
+        max-height: 92vh;
+        overflow: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      @media (max-width: 720px) {
+        .modal {
+          grid-template-columns: 1fr;
+        }
+      }
+      .modal .carousel {
+        position: relative;
+        background: var(--surface);
+        aspect-ratio: 4 / 5;
+      }
+      .modal .carousel img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .modal .carousel button.nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 999px;
+        width: 34px;
+        height: 34px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .modal .carousel .prev {
+        left: 8px;
+      }
+      .modal .carousel .next {
+        right: 8px;
+      }
+      .modal .carousel .counter {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+      }
+      .modal .info {
+        padding: 22px;
+      }
+      .modal .info h3 {
+        margin: 4px 0 8px;
+        font-size: 28px;
+      }
+      .modal .info p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .modal .close {
+        float: right;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 999px;
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .pill {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 9px;
+        font-size: 11px;
+        margin: 0 4px 4px 0;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Eliana Tricot</h1>
+        <p>Painel local de produtos</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn outline" id="btnNew">+ Novo produto</button>
+        <button type="button" class="btn sand" id="btnPublish">Publicar catálogo</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-label="Cadastro do produto">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+          "
+        >
+          <h2 id="formTitle">Novo produto</h2>
+          <span class="status" id="saveStatus" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+          <label for="fName">Nome do produto</label>
+          <input
+            type="text"
+            id="fName"
+            maxlength="160"
+            placeholder="Ex.: Polo Open Knit — Bege Areia"
+          />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="fSlug">Slug (URL das fotos)</label>
+            <input
+              type="text"
+              id="fSlug"
+              maxlength="80"
+              pattern="[a-z0-9-]{1,80}"
+              placeholder="polo-open-knit-bege-areia"
+            />
+            <div class="hint">Gerado pelo nome; use apenas a-z, 0-9 e hífen.</div>
+          </div>
+          <div>
+            <label for="fCategory">Categoria</label>
+            <select id="fCategory"></select>
+            <input
+              type="text"
+              id="fCategoryNew"
+              maxlength="80"
+              placeholder="Nova categoria"
+              style="display: none; margin-top: 8px"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fDescription">Descrição</label>
+          <textarea
+            id="fDescription"
+            maxlength="2000"
+            placeholder="Só o que a peça comprova: malha, gola, decote, manga, acabamento."
+          ></textarea>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="fComposition">Composição (opcional)</label>
+            <input
+              type="text"
+              id="fComposition"
+              maxlength="300"
+              placeholder="Deixe vazio para exibir Consulte"
+            />
+          </div>
+          <div>
+            <label for="fPrice">Preço em R$ (opcional)</label>
+            <input
+              type="text"
+              id="fPrice"
+              inputmode="decimal"
+              placeholder="Ex.: 129,90 — vazio = Consulte"
+            />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Cores</label>
+            <div id="colorsList"></div>
+            <button type="button" class="btn outline small" id="btnAddColor">+ Cor</button>
+          </div>
+          <div>
+            <label>Tamanhos</label>
+            <div class="sizes" id="sizesList"></div>
+            <div class="hint">Marque os tamanhos disponíveis. Nenhum marcado = “Consulte”.</div>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="fFeatured" /> Destaque (usado no Hero e na capa)</label>
+          <label><input type="checkbox" id="fActive" checked /> Ativo (visível no site)</label>
+        </div>
+
+        <h3>Fotos</h3>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Enviar fotos">
+          <strong>Arraste e solte as fotos aqui</strong> ou clique para escolher (JPG, PNG ou WebP ·
+          até 10 MB cada).
+          <div class="hint">
+            Convertidas para WebP em até 1080 px (miniatura 480 px), sem EXIF/GPS.
+          </div>
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+          />
+        </div>
+        <div class="photos" id="photosList"></div>
+
+        <h3>Links de compra</h3>
+        <div class="link-box">
+          <label for="fTiktok">TikTok Shop</label>
+          <input
+            type="url"
+            id="fTiktok"
+            placeholder="https://www.tiktok.com/... ou https://shop.tiktok.com/..."
+          />
+          <div class="msg" id="msgTiktok"></div>
+          <div class="hint">
+            Domínios aceitos: tiktok.com, www.tiktok.com, shop.tiktok.com, vm.tiktok.com,
+            vt.tiktok.com.
+          </div>
+        </div>
+        <div class="link-box">
+          <label for="fShopee">Shopee</label>
+          <input
+            type="url"
+            id="fShopee"
+            placeholder="https://shopee.com.br/... ou https://s.shopee.com.br/..."
+          />
+          <div class="msg" id="msgShopee"></div>
+          <div class="hint">
+            Domínios aceitos: shopee.com.br, s.shopee.com.br, shp.ee. Somente https://.
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top: 16px">
+          <button type="button" class="btn" id="btnSave">Salvar no Neon</button>
+          <button type="button" class="btn outline" id="btnPreviewModal">
+            Pré-visualizar modal
+          </button>
+        </div>
+
+        <h3>Pré-visualização do card</h3>
+        <div id="previewCard"></div>
+
+        <h3>Publicação</h3>
+        <p class="hint" style="margin-top: 0">
+          Envia as fotos para o repositório (<code>git add public/products</code> → commit → push) e
+          roda <code>npm run deploy</code> se configurado. Produto e links já ficam no Neon ao
+          salvar.
+        </p>
+        <div class="logs" id="publishLogs" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-label="Produtos cadastrados">
+        <h2>Produtos cadastrados</h2>
+        <div class="product-list" id="productList"></div>
+      </section>
+    </main>
+
+    <div
+      class="overlay"
+      id="modalOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pré-visualização do modal"
+    >
+      <div class="modal" id="modalBox"></div>
+    </div>
+
+    <script>
+      const ALLOWED_HOSTS = {
+        tiktokshop: [
+          'tiktok.com',
+          'www.tiktok.com',
+          'shop.tiktok.com',
+          'vm.tiktok.com',
+          'vt.tiktok.com',
+        ],
+        shopee: ['shopee.com.br', 's.shopee.com.br', 'shp.ee'],
+      };
+      const LABELS = { tiktokshop: 'Comprar no TikTok Shop', shopee: 'Comprar na Shopee' };
+      const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'U'];
+      const SLUG_RE = /^[a-z0-9-]{1,80}$/;
+      const HOST_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
+
+      const state = {
+        products: [],
+        currentId: null,
+        images: [],
+        colors: [],
+        modalIndex: 0,
+        modalImages: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function token() {
+        const match = document.cookie.match(/(?:^|;\s*)panel_token=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+      }
+      function esc(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      async function api(path, options = {}) {
+        const headers = Object.assign({ 'X-Panel-Token': token() }, options.headers || {});
+        if (options.body && !(options.body instanceof Blob) && typeof options.body !== 'string') {
+          headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify(options.body);
+        }
+        const response = await fetch(path, Object.assign({}, options, { headers }));
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_) {}
+        if (!response.ok) {
+          throw new Error(data.error || 'Erro ' + response.status);
+        }
+        return data;
+      }
+      function slugify(text) {
+        return text
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 80);
+      }
+      function panelUrl(url) {
+        if (!url) return '';
+        return url.replace(/^\/products\//, '/produtos/');
+      }
+      function setStatus(message, isError) {
+        const el = $('saveStatus');
+        el.textContent = message;
+        el.className = 'status ' + (isError ? 'err' : 'ok');
+      }
+      function validateLink(raw, marketplace) {
+        const value = (raw || '').trim();
+        if (!value) return { ok: true, empty: true, url: '' };
+        if (value.length > 2048) return { ok: false, error: 'URL muito longa' };
+        if (/[\s\u0000-\u001f\u007f\\]/.test(value))
+          return { ok: false, error: 'URL contém caracteres inválidos' };
+        let parsed;
+        try {
+          parsed = new URL(value);
+        } catch (_) {
+          return { ok: false, error: 'URL inválida' };
+        }
+        if (parsed.protocol !== 'https:') return { ok: false, error: 'Use um link https://' };
+        if (parsed.username || parsed.password)
+          return { ok: false, error: 'URL não pode ter usuário/senha' };
+        if (parsed.port) return { ok: false, error: 'URL não pode ter porta explícita' };
+        const hostname = parsed.hostname.toLowerCase();
+        if (!hostname || hostname.length > 253 || !HOST_RE.test(hostname))
+          return { ok: false, error: 'Domínio inválido' };
+        if (hostname.split('.').some((label) => label.startsWith('xn--')))
+          return { ok: false, error: 'Domínio não permitido' };
+        if (!ALLOWED_HOSTS[marketplace].includes(hostname))
+          return { ok: false, error: 'Domínio fora da lista permitida' };
+        return { ok: true, empty: false, url: value };
+      }
+
+      function renderCategoryOptions(selected) {
+        const select = $('fCategory');
+        const cats = Array.from(new Set(state.products.map((p) => p.category).filter(Boolean)));
+        if (selected && !cats.includes(selected)) cats.push(selected);
+        select.innerHTML =
+          '<option value="">Sem categoria</option>' +
+          cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+          '<option value="__new__">+ Nova categoria…</option>';
+        select.value = selected && cats.includes(selected) ? selected : '';
+        $('fCategoryNew').style.display = 'none';
+        $('fCategoryNew').value = '';
+      }
+      $('fCategory').addEventListener('change', () => {
+        const isNew = $('fCategory').value === '__new__';
+        $('fCategoryNew').style.display = isNew ? 'block' : 'none';
+        if (isNew) $('fCategoryNew').focus();
+      });
+      function currentCategory() {
+        const select = $('fCategory');
+        if (select.value === '__new__') return $('fCategoryNew').value.trim();
+        return select.value;
+      }
+
+      function renderColors() {
+        const list = $('colorsList');
+        if (!state.colors.length) {
+          list.innerHTML = '<div class="hint">Nenhuma cor cadastrada.</div>';
+          return;
+        }
+        list.innerHTML = state.colors
+          .map(
+            (color, index) => `
+        <div class="color-row">
+          <input type="text" maxlength="60" value="${esc(color.name)}" placeholder="Nome da cor" data-color-name="${index}">
+          <input type="color" value="${esc(color.hex)}" data-color-hex="${index}" aria-label="Cor">
+          <button type="button" class="btn danger small" data-color-remove="${index}">Remover</button>
+        </div>`,
+          )
+          .join('');
+      }
+      $('colorsList').addEventListener('input', (event) => {
+        const nameIdx = event.target.getAttribute('data-color-name');
+        const hexIdx = event.target.getAttribute('data-color-hex');
+        if (nameIdx !== null) state.colors[Number(nameIdx)].name = event.target.value;
+        if (hexIdx !== null) state.colors[Number(hexIdx)].hex = event.target.value;
+        renderPreview();
+      });
+      $('colorsList').addEventListener('click', (event) => {
+        const idx = event.target.getAttribute('data-color-remove');
+        if (idx !== null) {
+          state.colors.splice(Number(idx), 1);
+          renderColors();
+          renderPreview();
+        }
+      });
+      $('btnAddColor').addEventListener('click', () => {
+        state.colors.push({ name: '', hex: '#DFC9A5' });
+        renderColors();
+      });
+
+      function renderSizes(selected) {
+        const set = new Set(selected || []);
+        $('sizesList').innerHTML = SIZES.map(
+          (size) => `
+        <label><input type="checkbox" value="${size}" ${set.has(size) ? 'checked' : ''} data-size> ${size}</label>`,
+        ).join('');
+      }
+      function selectedSizes() {
+        return Array.from(document.querySelectorAll('[data-size]:checked')).map((el) => el.value);
+      }
+      $('sizesList').addEventListener('change', renderPreview);
+
+      function renderPhotos() {
+        const list = $('photosList');
+        if (!state.images.length) {
+          list.innerHTML =
+            '<div class="hint">Nenhuma foto ainda. A primeira foto é a capa (4:5).</div>';
+          return;
+        }
+        list.innerHTML = state.images
+          .map(
+            (image, index) => `
+        <div class="photo">
+          <img src="${esc(panelUrl(image.thumb_url || image.url))}" alt="${esc(image.alt || 'Foto do produto')}">
+          ${index === 0 ? '<span class="cover-tag">Capa</span>' : '<span class="cover-tag" style="color:var(--muted)">Foto ' + (index + 1) + '</span>'}
+          <div class="tools">
+            <button type="button" data-img-up="${index}" title="Mover para cima" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" data-img-down="${index}" title="Mover para baixo" ${index === state.images.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" data-img-cover="${index}" title="Usar como capa">Capa</button>
+            <button type="button" data-img-remove="${index}" title="Remover">✕</button>
+          </div>
+          <input type="text" maxlength="180" value="${esc(image.alt || '')}" placeholder="Texto alternativo (alt)" data-img-alt="${index}">
+        </div>`,
+          )
+          .join('');
+      }
+      $('photosList').addEventListener('input', (event) => {
+        const idx = event.target.getAttribute('data-img-alt');
+        if (idx !== null) {
+          state.images[Number(idx)].alt = event.target.value;
+          renderPreview();
+        }
+      });
+      $('photosList').addEventListener('click', (event) => {
+        const up = event.target.getAttribute('data-img-up');
+        const down = event.target.getAttribute('data-img-down');
+        const cover = event.target.getAttribute('data-img-cover');
+        const remove = event.target.getAttribute('data-img-remove');
+        if (up !== null) {
+          const i = Number(up);
+          [state.images[i - 1], state.images[i]] = [state.images[i], state.images[i - 1]];
+        }
+        if (down !== null) {
+          const i = Number(down);
+          [state.images[i + 1], state.images[i]] = [state.images[i], state.images[i + 1]];
+        }
+        if (cover !== null) {
+          const i = Number(cover);
+          const [item] = state.images.splice(i, 1);
+          state.images.unshift(item);
+        }
+        if (remove !== null) {
+          const i = Number(remove);
+          if (!confirm('Remover esta foto da lista? (Ela só é apagada do disco ao salvar.)'))
+            return;
+          state.images.splice(i, 1);
+        }
+        if (up !== null || down !== null || cover !== null || remove !== null) {
+          renderPhotos();
+          renderPreview();
+        }
+      });
+
+      async function uploadFiles(fileList) {
+        const slug = $('fSlug').value.trim().toLowerCase();
+        if (!SLUG_RE.test(slug)) {
+          alert('Preencha o nome para gerar um slug válido antes de enviar fotos.');
+          $('fSlug').focus();
+          return;
+        }
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        setStatus('Enviando fotos…', false);
+        for (const file of files) {
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            alert(`"${file.name}": formato não aceito. Use JPG, PNG ou WebP.`);
+            continue;
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            alert(`"${file.name}": maior que 10 MB.`);
+            continue;
+          }
+          try {
+            const data = await api('/api/upload?slug=' + encodeURIComponent(slug), {
+              method: 'POST',
+              headers: { 'Content-Type': file.type },
+              body: file,
+            });
+            state.images.push({
+              url: data.url,
+              thumb_url: data.thumb_url,
+              alt: $('fName').value.trim() || '',
+            });
+            renderPhotos();
+            renderPreview();
+          } catch (error) {
+            alert(`Falha ao enviar "${file.name}": ${error.message}`);
+          }
+        }
+        setStatus(state.images.length ? 'Fotos prontas. Salve para gravar no Neon.' : '', false);
+      }
+      const dropzone = $('dropzone');
+      dropzone.addEventListener('click', () => $('fileInput').click());
+      dropzone.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          $('fileInput').click();
+        }
+      });
+      $('fileInput').addEventListener('change', (event) => {
+        uploadFiles(event.target.files);
+        event.target.value = '';
+      });
+      ['dragenter', 'dragover'].forEach((name) =>
+        dropzone.addEventListener(name, (event) => {
+          event.preventDefault();
+          dropzone.classList.add('over');
+        }),
+      );
+      ['dragleave', 'drop'].forEach((name) =>
+        dropzone.addEventListener(name, (event) => {
+          event.preventDefault();
+          dropzone.classList.remove('over');
+        }),
+      );
+      dropzone.addEventListener('drop', (event) => uploadFiles(event.dataTransfer.files));
+
+      // Links com validação imediata.
+      function refreshLink(marketplace) {
+        const input = marketplace === 'tiktokshop' ? $('fTiktok') : $('fShopee');
+        const msg = marketplace === 'tiktokshop' ? $('msgTiktok') : $('msgShopee');
+        const result = validateLink(input.value, marketplace);
+        if (result.empty) {
+          msg.textContent = '';
+          msg.className = 'msg';
+        } else if (result.ok) {
+          msg.textContent =
+            '✔ Link válido para ' + (marketplace === 'tiktokshop' ? 'TikTok Shop' : 'Shopee');
+          msg.className = 'msg ok';
+        } else {
+          msg.textContent = '✕ ' + result.error;
+          msg.className = 'msg err';
+        }
+        renderPreview();
+        return result;
+      }
+      $('fTiktok').addEventListener('input', () => refreshLink('tiktokshop'));
+      $('fShopee').addEventListener('input', () => refreshLink('shopee'));
+
+      function currentLinks() {
+        const links = {};
+        for (const marketplace of ['tiktokshop', 'shopee']) {
+          const input = marketplace === 'tiktokshop' ? $('fTiktok') : $('fShopee');
+          const result = validateLink(input.value, marketplace);
+          if (result.ok && !result.empty) links[marketplace] = result.url;
+        }
+        return links;
+      }
+      function priceLabel() {
+        const raw = $('fPrice').value.trim();
+        if (!raw) return 'Consulte';
+        const cleaned = raw.replace(/R\$/gi, '').replace(/\s/g, '');
+        let normalized = cleaned;
+        if (cleaned.includes(',') && cleaned.includes('.'))
+          normalized = cleaned.replace(/\./g, '').replace(',', '.');
+        else if (cleaned.includes(',')) normalized = cleaned.replace(',', '.');
+        const value = Number(normalized);
+        if (!isFinite(value)) return 'Consulte';
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+      function boundsHtml(links) {
+        let html = '';
+        if (links.tiktokshop) html += `<span class="primary">Comprar no TikTok Shop</span>`;
+        if (links.shopee) html += `<span class="primary">Comprar na Shopee</span>`;
+        if (links.tiktokshop || links.shopee)
+          html += `<span class="secondary">Tirar dúvidas</span>`;
+        else html += `<span class="primary">Tirar dúvidas no WhatsApp</span>`;
+        return html;
+      }
+      function renderPreview() {
+        const cover = state.images[0];
+        const name = $('fName').value.trim() || 'Nome do produto';
+        const description = $('fDescription').value.trim();
+        const category = currentCategory() || 'Malharia';
+        const sizes = selectedSizes();
+        const links = currentLinks();
+        const colors = state.colors.filter((c) => c.name.trim());
+        $('previewCard').innerHTML = `
+        <div class="preview-card">
+          <div class="media">${cover ? `<img src="${esc(panelUrl(cover.url))}" alt="${esc(cover.alt || name)}">` : '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">Sem foto</div>'}</div>
+          <div class="body">
+            <div class="cat">${esc(category)}</div>
+            <div class="name serif">${esc(name)}</div>
+            ${description ? `<div class="desc">${esc(description)}</div>` : ''}
+            <div class="meta"><strong>${esc(priceLabel())}</strong><span style="color:var(--muted)">${sizes.length ? 'Tamanhos: ' + esc(sizes.join(' · ')) : 'Tamanhos sob consulta'}</span></div>
+            ${colors.length ? `<div style="margin-top:8px">${colors.map((c) => `<span class="pill"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(c.hex)};margin-right:4px"></span>${esc(c.name)}</span>`).join('')}</div>` : ''}
+            <div class="btns">${boundsHtml(links)}</div>
+          </div>
+        </div>`;
+      }
+
+      // Pré-visualização do modal com carrossel simples.
+      function openModalPreview() {
+        state.modalImages = state.images.slice();
+        state.modalIndex = 0;
+        renderModalPreview();
+        $('modalOverlay').classList.add('open');
+      }
+      function renderModalPreview() {
+        const name = $('fName').value.trim() || 'Produto';
+        const description = $('fDescription').value.trim();
+        const category = currentCategory() || 'Malharia';
+        const sizes = selectedSizes();
+        const links = currentLinks();
+        const colors = state.colors.filter((c) => c.name.trim());
+        const images = state.modalImages;
+        const current = images[state.modalIndex];
+        $('modalBox').innerHTML = `
+        <div class="carousel">
+          ${current ? `<img src="${esc(panelUrl(current.url))}" alt="${esc(current.alt || name)}">` : '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">Sem foto</div>'}
+          ${
+            images.length > 1
+              ? `<button type="button" class="nav prev" id="modalPrev" aria-label="Foto anterior">‹</button>
+            <button type="button" class="nav next" id="modalNext" aria-label="Próxima foto">›</button>
+            <span class="counter">${state.modalIndex + 1} / ${images.length}</span>`
+              : ''
+          }
+        </div>
+        <div class="info">
+          <button type="button" class="close" id="modalClose" aria-label="Fechar">✕</button>
+          <div class="cat" style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">${esc(category)}</div>
+          <h3>${esc(name)}</h3>
+          ${description ? `<p>${esc(description)}</p>` : ''}
+          <p><strong>Preço:</strong> ${esc(priceLabel())}<br><strong>Composição:</strong> ${esc($('fComposition').value.trim() || 'Consulte')}<br><strong>Tamanhos:</strong> ${sizes.length ? esc(sizes.join(' · ')) : 'Consulte'}</p>
+          ${colors.length ? `<div>${colors.map((c) => `<span class="pill"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(c.hex)};margin-right:4px"></span>${esc(c.name)}</span>`).join('')}</div>` : ''}
+          <div class="btns" style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+            ${links.tiktokshop ? `<span class="primary" style="border-radius:999px;padding:9px 12px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;text-align:center">Comprar no TikTok Shop</span>` : ''}
+            ${links.shopee ? `<span class="primary" style="border-radius:999px;padding:9px 12px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;text-align:center">Comprar na Shopee</span>` : ''}
+            <span style="border:1px solid var(--ink);border-radius:999px;padding:9px 12px;font-size:11px;font-weight:600;text-align:center">${links.tiktokshop || links.shopee ? 'Tirar dúvidas' : 'Tirar dúvidas no WhatsApp'}</span>
+          </div>
+        </div>`;
+        const close = $('modalClose');
+        if (close) close.onclick = () => $('modalOverlay').classList.remove('open');
+        const prev = $('modalPrev');
+        const next = $('modalNext');
+        if (prev)
+          prev.onclick = () => {
+            state.modalIndex = (state.modalIndex - 1 + images.length) % images.length;
+            renderModalPreview();
+          };
+        if (next)
+          next.onclick = () => {
+            state.modalIndex = (state.modalIndex + 1) % images.length;
+            renderModalPreview();
+          };
+      }
+      $('modalOverlay').addEventListener('click', (event) => {
+        if (event.target === $('modalOverlay')) $('modalOverlay').classList.remove('open');
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') $('modalOverlay').classList.remove('open');
+      });
+      $('btnPreviewModal').addEventListener('click', openModalPreview);
+
+      // Formulário
+      function startNew() {
+        state.currentId = null;
+        state.images = [];
+        state.colors = [];
+        $('formTitle').textContent = 'Novo produto';
+        $('fName').value = '';
+        $('fSlug').value = '';
+        $('fSlug').disabled = false;
+        $('fDescription').value = '';
+        $('fComposition').value = '';
+        $('fPrice').value = '';
+        $('fFeatured').checked = false;
+        $('fActive').checked = true;
+        $('fTiktok').value = '';
+        $('fShopee').value = '';
+        $('msgTiktok').textContent = '';
+        $('msgShopee').textContent = '';
+        renderCategoryOptions('');
+        renderColors();
+        renderSizes([]);
+        renderPhotos();
+        renderPreview();
+        renderProductList();
+        setStatus('', false);
+      }
+      function editProduct(product) {
+        state.currentId = product.id;
+        state.images = (product.images || []).map((img) => ({
+          url: img.url,
+          thumb_url: img.thumb_url || null,
+          alt: img.alt || '',
+        }));
+        state.colors = (product.colors || []).map((c) => ({
+          name: c.name || '',
+          hex: /^#[0-9a-fA-F]{3,8}$/.test(c.hex || '') ? c.hex : '#DFC9A5',
+        }));
+        $('formTitle').textContent = 'Editar produto';
+        $('fName').value = product.name || '';
+        $('fSlug').value = product.slug || '';
+        $('fSlug').disabled = true;
+        $('fDescription').value = product.description || '';
+        $('fComposition').value = product.composition || '';
+        $('fPrice').value =
+          product.price_cents == null
+            ? ''
+            : (product.price_cents / 100).toFixed(2).replace('.', ',');
+        $('fFeatured').checked = !!product.featured;
+        $('fActive').checked = !!product.active;
+        $('fTiktok').value = (product.links && product.links.tiktokshop) || '';
+        $('fShopee').value = (product.links && product.links.shopee) || '';
+        renderCategoryOptions(product.category || '');
+        renderColors();
+        renderSizes(product.sizes || []);
+        renderPhotos();
+        refreshLinkQuiet();
+        renderPreview();
+        renderProductList();
+        setStatus('', false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function refreshLinkQuiet() {
+        for (const marketplace of ['tiktokshop', 'shopee']) {
+          const input = marketplace === 'tiktokshop' ? $('fTiktok') : $('fShopee');
+          const msg = marketplace === 'tiktokshop' ? $('msgTiktok') : $('msgShopee');
+          const result = validateLink(input.value, marketplace);
+          if (result.empty) {
+            msg.textContent = '';
+            msg.className = 'msg';
+          } else if (result.ok) {
+            msg.textContent = '✔ Link válido';
+            msg.className = 'msg ok';
+          } else {
+            msg.textContent = '✕ ' + result.error;
+            msg.className = 'msg err';
+          }
+        }
+      }
+      $('btnNew').addEventListener('click', startNew);
+
+      function parsePriceInput() {
+        const raw = $('fPrice').value.trim();
+        if (!raw) return null;
+        const cleaned = raw.replace(/R\$/gi, '').replace(/\s/g, '');
+        let normalized = cleaned;
+        if (cleaned.includes(',') && cleaned.includes('.'))
+          normalized = cleaned.replace(/\./g, '').replace(',', '.');
+        else if (cleaned.includes(',')) normalized = cleaned.replace(',', '.');
+        const value = Number(normalized);
+        if (!isFinite(value) || value < 0)
+          throw new Error('Preço inválido. Use, por exemplo, 129,90.');
+        return Math.round(value * 100);
+      }
+
+      $('btnSave').addEventListener('click', async () => {
+        try {
+          const name = $('fName').value.trim();
+          const slug = $('fSlug').value.trim().toLowerCase();
+          if (!name) throw new Error('Informe o nome do produto.');
+          if (!SLUG_RE.test(slug)) throw new Error('Slug inválido: use apenas a-z, 0-9 e hífen.');
+          for (const marketplace of ['tiktokshop', 'shopee']) {
+            const input = marketplace === 'tiktokshop' ? $('fTiktok') : $('fShopee');
+            const result = validateLink(input.value, marketplace);
+            if (!result.ok) throw new Error(result.error);
+          }
+          let category = currentCategory();
+          if ($('fCategory').value === '__new__') {
+            if (!category) throw new Error('Informe o nome da nova categoria.');
+            category = category.slice(0, 80);
+          }
+          const payload = {
+            id: state.currentId,
+            slug,
+            name,
+            category,
+            description: $('fDescription').value.trim(),
+            composition: $('fComposition').value.trim(),
+            price_cents: parsePriceInput(),
+            colors: state.colors
+              .filter((c) => c.name.trim())
+              .map((c) => ({ name: c.name.trim(), hex: c.hex })),
+            sizes: selectedSizes(),
+            featured: $('fFeatured').checked,
+            active: $('fActive').checked,
+            images: state.images.map((img) => ({
+              url: img.url,
+              thumb_url: img.thumb_url,
+              alt: (img.alt || name).trim(),
+            })),
+            links: { tiktokshop: $('fTiktok').value.trim(), shopee: $('fShopee').value.trim() },
+          };
+          $('btnSave').disabled = true;
+          setStatus('Salvando…', false);
+          const result = await api('/api/products', { method: 'POST', body: payload });
+          state.currentId = result.id;
+          $('formTitle').textContent = 'Editar produto';
+          $('fSlug').disabled = true;
+          setStatus('✔ salvo', false);
+          await loadProducts();
+          const saved = state.products.find((p) => p.id === result.id);
+          if (saved) editProduct(saved);
+          setStatus('✔ salvo', false);
+        } catch (error) {
+          setStatus('✕ ' + error.message, true);
+        } finally {
+          $('btnSave').disabled = false;
+        }
+      });
+      [
+        'fName',
+        'fDescription',
+        'fComposition',
+        'fPrice',
+        'fCategoryNew',
+        'fFeatured',
+        'fActive',
+      ].forEach((id) => {
+        $(id).addEventListener('input', () => {
+          if (id === 'fName' && !state.currentId) {
+            $('fSlug').value = slugify($('fName').value);
+          }
+          renderPreview();
+        });
+        $(id).addEventListener('change', renderPreview);
+      });
+      $('fSlug').addEventListener('input', () => {
+        $('fSlug').value = slugify($('fSlug').value);
+      });
+
+      // Lista de produtos
+      function renderProductList() {
+        const list = $('productList');
+        if (!state.products.length) {
+          list.innerHTML = '<div class="hint">Nenhum produto cadastrado ainda.</div>';
+          return;
+        }
+        list.innerHTML = state.products
+          .map((product, index) => {
+            const cover = (product.images || [])[0];
+            const linkCount = Object.keys(product.links || {}).length;
+            return `
+          <div class="product-item ${state.currentId === product.id ? 'editing' : ''}">
+            ${cover ? `<img src="${esc(panelUrl(cover.thumb_url || cover.url))}" alt="">` : '<img alt="">'}
+            <div>
+              <div class="title">${esc(product.name)} <span class="badge ${product.active ? 'on' : 'off'}">${product.active ? 'ativo' : 'inativo'}</span></div>
+              <div class="sub">${esc(product.category || 'Sem categoria')} · ${esc(product.slug)} · ${(product.images || []).length} foto(s) · ${linkCount} link(s)${product.featured ? ' · destaque' : ''}</div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn outline small" data-edit="${esc(product.id)}">Editar</button>
+              <button type="button" class="btn outline small" data-toggle="${esc(product.id)}">${product.active ? 'Desativar' : 'Ativar'}</button>
+              <button type="button" class="btn outline small" data-up="${index}" ${index === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn outline small" data-down="${index}" ${index === state.products.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn danger small" data-delete="${esc(product.id)}">Excluir</button>
+            </div>
+          </div>`;
+          })
+          .join('');
+      }
+      $('productList').addEventListener('click', async (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const editId = button.getAttribute('data-edit');
+        const toggleId = button.getAttribute('data-toggle');
+        const deleteId = button.getAttribute('data-delete');
+        const up = button.getAttribute('data-up');
+        const down = button.getAttribute('data-down');
+        try {
+          if (editId) {
+            const product = state.products.find((p) => p.id === editId);
+            if (product) editProduct(product);
+            return;
+          }
+          if (toggleId) {
+            const product = state.products.find((p) => p.id === toggleId);
+            if (!product) return;
+            await api(`/api/products/${toggleId}/toggle`, {
+              method: 'POST',
+              body: { active: !product.active },
+            });
+            await loadProducts();
+            if (state.currentId === toggleId) {
+              const updated = state.products.find((p) => p.id === toggleId);
+              if (updated) editProduct(updated);
+            }
+            return;
+          }
+          if (deleteId) {
+            const product = state.products.find((p) => p.id === deleteId);
+            if (!product) return;
+            if (
+              !confirm(
+                `Excluir "${product.name}"? Esta ação remove o produto, links e as fotos de public/products/${product.slug}.`,
+              )
+            )
+              return;
+            await api(`/api/products/${deleteId}`, { method: 'DELETE' });
+            if (state.currentId === deleteId) startNew();
+            await loadProducts();
+            setStatus('Produto excluído.', false);
+            return;
+          }
+          if (up !== null || down !== null) {
+            const ids = state.products.map((p) => p.id);
+            const index = Number(up !== null ? up : down);
+            const swap = up !== null ? index - 1 : index + 1;
+            if (swap < 0 || swap >= ids.length) return;
+            [ids[index], ids[swap]] = [ids[swap], ids[index]];
+            await api('/api/reorder', { method: 'POST', body: { ids } });
+            await loadProducts();
+          }
+        } catch (error) {
+          alert('Erro: ' + error.message);
+        }
+      });
+
+      // Publicação
+      $('btnPublish').addEventListener('click', async () => {
+        const logs = $('publishLogs');
+        logs.classList.add('show');
+        logs.textContent = 'Publicando… (git add public/products → commit → push → deploy)';
+        $('btnPublish').disabled = true;
+        try {
+          const result = await api('/api/publish', { method: 'POST', body: {} });
+          logs.textContent =
+            (result.logs || [])
+              .map((item) => `$ ${item.cmd}  (saída ${item.code})\n${item.out || ''}`.trim())
+              .join('\n\n') +
+            (result.ok
+              ? '\n\n✔ Publicação concluída.'
+              : '\n\n✕ A publicação parou em um comando. Veja o log acima.');
+        } catch (error) {
+          logs.textContent = '✕ ' + error.message;
+        } finally {
+          $('btnPublish').disabled = false;
+        }
+      });
+
+      async function loadProducts() {
+        const data = await api('/api/products');
+        state.products = data.products || [];
+        if (!$('fSlug').value && state.currentId === null)
+          renderCategoryOptions($('fCategory').value === '__new__' ? '' : $('fCategory').value);
+        renderProductList();
+      }
+
+      (async function init() {
+        try {
+          await loadProducts();
+          startNew();
+        } catch (error) {
+          setStatus('✕ ' + error.message, true);
+        }
+      })();
+    </script>
+  </body>
+</html>
