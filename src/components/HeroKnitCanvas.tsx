@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 
 interface KnitPoint {
   bx: number;
@@ -185,10 +184,20 @@ export default function HeroKnitCanvas() {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('blur', onPointerLeave);
-    gsap.ticker.add(draw);
+
+    let disposed = false;
+    let gsapLib: typeof import('gsap').default | null = null;
+    import('gsap')
+      .then(({ default: gsapModule }) => {
+        if (disposed) return;
+        gsapLib = gsapModule;
+        gsapLib.ticker.add(draw);
+      })
+      .catch(() => {});
 
     return () => {
-      gsap.ticker.remove(draw);
+      disposed = true;
+      gsapLib?.ticker.remove(draw);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);

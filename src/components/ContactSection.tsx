@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUpRight, Instagram, MapPin, MessageCircle, Phone } from './Icons';
 import { siteConfig } from '@/config/site';
 
 export default function ContactSection() {

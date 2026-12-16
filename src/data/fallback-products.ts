@@ -3,32 +3,32 @@ import type { Product, ProductImage } from '@/types';
 const POLO_IMAGES: ProductImage[] = [
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-02-retrato.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-02-retrato-thumb.webp',
     alt: 'Polo Open Knit bege areia em retrato, com gola polo e decote V',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-01-espelho.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-01-espelho-thumb.webp',
     alt: 'Polo Open Knit bege areia em foto de espelho',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista frontal',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-05-lateral.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-05-lateral-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista lateral',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-06-costas.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-06-costas-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista das costas',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-03-detalhes.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-03-detalhes-thumb.webp',
     alt: 'Ficha da Polo Open Knit Bege Areia: malha vazada, elegante casual',
   },
 ];

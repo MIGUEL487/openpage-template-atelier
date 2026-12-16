@@ -12,6 +12,10 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
 
+const HERO_THUMB =
+  '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente-thumb.webp';
+const HERO_FULL = '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente.webp';
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -23,6 +27,17 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        // Antecipa a imagem de capa do hero (Polo Open Knit) antes mesmo do
+        // HTML: no celular a miniatura, no desktop a foto completa.
+        source: '/',
+        headers: [
+          {
+            key: 'Link',
+            value: `<${HERO_THUMB}>; rel=preload; as=image; fetchpriority=high; media="(max-width: 767px)", <${HERO_FULL}>; rel=preload; as=image; fetchpriority=high; media="(min-width: 768px)"`,
+          },
+        ],
       },
       {
         source: '/_next/static/:path*',

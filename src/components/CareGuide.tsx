@@ -65,7 +65,7 @@ export default function CareGuide() {
                 aria-hidden="true"
                 className="mb-3 block h-px w-10 origin-left bg-et-sand-deep/70"
               />
-              <span className="font-serif text-3xl font-light text-et-sand-deep" aria-hidden="true">
+              <span className="font-serif text-3xl font-light text-et-muted" aria-hidden="true">
                 {item.step}
               </span>
               <h3 className="mt-2 font-serif text-2xl font-normal text-et-ink">{item.title}</h3>

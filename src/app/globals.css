@@ -249,3 +249,67 @@ html.et-cursor-enabled [contenteditable='true'] {
 .hero-thread path {
   vector-effect: non-scaling-stroke;
 }
+
+/* Preloader curto em CSS puro (logo bege em traço, sai sozinho em ~1 s) */
+.et-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background-color: var(--et-bg);
+  animation: et-preloader-out 0.1s ease-out 0.2s forwards;
+}
+.et-preloader-logo {
+  width: 5rem;
+  height: 5rem;
+  overflow: visible;
+}
+.et-preloader-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: et-preloader-draw 0.22s ease-out forwards;
+}
+.et-preloader-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: 0.18em;
+  color: var(--et-ink);
+}
+html.et-preloader-skip .et-preloader {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-preloader {
+    display: none !important;
+  }
+}
+@keyframes et-preloader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes et-preloader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* No toque, adia layout/pintura das seções abaixo da dobra até ficarem
+   próximas da viewport (menos trabalho no carregamento inicial). */
+@media (pointer: coarse) {
+  #manifesto,
+  #catalogo,
+  #sobre,
+  #cuidados,
+  #contato,
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}

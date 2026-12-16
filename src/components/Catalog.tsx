@@ -122,7 +122,7 @@ export default function Catalog({ products }: CatalogProps) {
         )}
       </div>
 
-      <ProductModal product={selectedProduct} onClose={closeModal} />
+      {selectedProduct ? <ProductModal product={selectedProduct} onClose={closeModal} /> : null}
     </section>
   );
 }

@@ -1,5 +1,4 @@
 import { FALLBACK_PRODUCTS } from '@/data/fallback-products';
-import { siteConfig } from '@/config/site';
 import type { Marketplace, Product } from '@/types';
 import { getSql } from './db';
 import { parseColors, parseImages, parseStringArray } from './format';
@@ -110,19 +109,4 @@ export async function getCatalog(): Promise<Product[]> {
     );
     return FALLBACK_PRODUCTS;
   }
-}
-
-export function productWhatsAppUrl(
-  product: Product,
-  options?: { color?: string | null; size?: string | null },
-): string {
-  const details = [
-    options?.color ? `Cor: ${options.color}` : null,
-    options?.size ? `Tamanho: ${options.size}` : null,
-  ].filter(Boolean);
-
-  const suffix = details.length > 0 ? ` (${details.join(', ')})` : '';
-  return siteConfig.whatsappUrl(
-    `Olá! Tenho interesse no ${product.name}${suffix}, visto no site da Eliana Tricot. Poderia me informar preço e disponibilidade?`,
-  );
 }

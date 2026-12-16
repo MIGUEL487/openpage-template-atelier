@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle } from './Icons';
 import type { Product } from '@/types';
 import { formatPrice } from '@/lib/format';
-import { productWhatsAppUrl } from '@/lib/products';
+import { productWhatsAppUrl } from '@/lib/whatsapp';
 import PurchaseLinks from './PurchaseLinks';
 import ProductImage from './ProductImage';
 
@@ -30,34 +29,53 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    gsap.set(media, { transformPerspective: 900, transformStyle: 'preserve-3d' });
-    const rotateX = gsap.quickTo(media, 'rotationX', { duration: 0.55, ease: 'power2.out' });
-    const rotateY = gsap.quickTo(media, 'rotationY', { duration: 0.55, ease: 'power2.out' });
-    const y = gsap.quickTo(media, 'y', { duration: 0.55, ease: 'power2.out' });
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      const rect = card.getBoundingClientRect();
-      const relX = gsap.utils.clamp(-1, 1, ((event.clientX - rect.left) / rect.width) * 2 - 1);
-      const relY = gsap.utils.clamp(-1, 1, ((event.clientY - rect.top) / rect.height) * 2 - 1);
-      rotateY(relX * 2.4);
-      rotateX(relY * -2.2);
-      y(-3);
-      media.style.setProperty('--spot-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
-      media.style.setProperty('--spot-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
-    };
-    const onLeave = () => {
-      rotateX(0);
-      rotateY(0);
-      y(0);
-    };
+    import('gsap')
+      .then(({ default: gsap }) => {
+        if (disposed) return;
+        gsap.set(media, { transformPerspective: 900, transformStyle: 'preserve-3d' });
+        const rotateX = gsap.quickTo(media, 'rotationX', { duration: 0.55, ease: 'power2.out' });
+        const rotateY = gsap.quickTo(media, 'rotationY', { duration: 0.55, ease: 'power2.out' });
+        const y = gsap.quickTo(media, 'y', { duration: 0.55, ease: 'power2.out' });
 
-    card.addEventListener('pointermove', onMove, { passive: true });
-    card.addEventListener('pointerleave', onLeave);
+        const onMove = (event: PointerEvent) => {
+          if (event.pointerType === 'touch') return;
+          const rect = card.getBoundingClientRect();
+          const relX = gsap.utils.clamp(-1, 1, ((event.clientX - rect.left) / rect.width) * 2 - 1);
+          const relY = gsap.utils.clamp(-1, 1, ((event.clientY - rect.top) / rect.height) * 2 - 1);
+          rotateY(relX * 2.4);
+          rotateX(relY * -2.2);
+          y(-3);
+          media.style.setProperty(
+            '--spot-x',
+            `${((event.clientX - rect.left) / rect.width) * 100}%`,
+          );
+          media.style.setProperty(
+            '--spot-y',
+            `${((event.clientY - rect.top) / rect.height) * 100}%`,
+          );
+        };
+        const onLeave = () => {
+          rotateX(0);
+          rotateY(0);
+          y(0);
+        };
+
+        card.addEventListener('pointermove', onMove, { passive: true });
+        card.addEventListener('pointerleave', onLeave);
+        cleanup = () => {
+          card.removeEventListener('pointermove', onMove);
+          card.removeEventListener('pointerleave', onLeave);
+          gsap.killTweensOf(media);
+        };
+      })
+      .catch(() => {});
+
     return () => {
-      card.removeEventListener('pointermove', onMove);
-      card.removeEventListener('pointerleave', onLeave);
-      gsap.killTweensOf(media);
+      disposed = true;
+      cleanup?.();
     };
   }, []);
 
@@ -78,10 +96,9 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
           <ProductImage
             image={cover}
             alt={product.name}
-            priority={product.featured}
             className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
-          <span className="absolute bottom-3 left-3 z-20 rounded-full border border-et-line/80 bg-et-bg/85 px-3 py-1.5 text-[10px] font-medium uppercase tracking-widest text-et-ink opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+          <span className="absolute bottom-3 left-3 z-20 rounded-full border border-et-line/80 bg-et-bg/85 px-3 py-1.5 text-[10px] font-medium uppercase tracking-widest text-et-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             Ver produto
           </span>
         </div>

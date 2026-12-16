@@ -13,8 +13,9 @@ interface ProductImageProps {
 }
 
 /**
- * Slot de imagem do produto. Sem foto real, renderiza um placeholder em CSS
- * com a trama de malha e o monograma da marca.
+ * Slot de imagem do produto. Usa a miniatura de 480px no mobile e a foto
+ * completa a partir de 768px (menos bytes e decodificação no celular).
+ * Sem foto real, renderiza um placeholder em CSS com a trama de malha.
  */
 export default function ProductImage({
   image,
@@ -25,24 +26,36 @@ export default function ProductImage({
   width = 1080,
   height = 1350,
 }: ProductImageProps) {
-  const safeSrc = safeImageUrl(useThumb ? (image?.thumbUrl ?? image?.url) : image?.url);
+  const fullSrc = safeImageUrl(image?.url);
+  const thumbSrc = safeImageUrl(image?.thumbUrl) ?? fullSrc;
+  const safeSrc = useThumb ? thumbSrc : fullSrc;
   const altText = (image?.alt || alt).trim();
 
   if (safeSrc) {
-    return (
+    const img = (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={safeSrc}
+        src={useThumb ? safeSrc : (thumbSrc ?? safeSrc)}
         alt={altText}
         width={width}
         height={height}
         loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
+        fetchPriority={priority ? 'high' : 'low'}
         decoding="async"
         draggable={false}
         className={`h-full w-full object-cover ${className}`}
       />
     );
+
+    if (!useThumb && thumbSrc && fullSrc && thumbSrc !== fullSrc) {
+      return (
+        <picture>
+          <source media="(min-width: 768px)" srcSet={fullSrc} />
+          {img}
+        </picture>
+      );
+    }
+    return img;
   }
 
   return (

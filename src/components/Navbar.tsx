@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from './Icons';
 import { siteConfig } from '@/config/site';
 import BrandLogo from './BrandLogo';
 
@@ -95,8 +95,8 @@ export default function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
           scrolled
-            ? 'border-et-line/90 bg-et-bg/80 shadow-[0_10px_30px_-24px_rgba(42,37,32,0.45)] backdrop-blur-xl'
-            : 'border-transparent bg-et-bg/60 backdrop-blur-sm'
+            ? 'border-et-line/90 bg-et-bg/80 shadow-[0_10px_30px_-24px_rgba(42,37,32,0.45)] backdrop-blur-md'
+            : 'border-transparent bg-et-bg/85'
         }`}
       >
         <div
@@ -114,7 +114,6 @@ export default function Navbar() {
               className={`transition-transform duration-500 group-hover:rotate-3 ${
                 scrolled ? 'h-9 w-9' : 'h-11 w-11'
               }`}
-              priority
             />
             <span className="font-serif text-xl tracking-[0.14em] text-et-ink md:text-2xl">
               {siteConfig.name}

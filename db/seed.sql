@@ -45,7 +45,7 @@ insert into public.product_images (product_id, url, thumb_url, alt, sort_order)
 select
   p.id,
   img.url,
-  null,
+  replace(img.url, '.webp', '-thumb.webp'),
   img.alt,
   img.sort_order
 from public.products p

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Cormorant_Garamond } from 'next/font/google';
 import SmoothScroll from '@/components/SmoothScroll';
 import JsonLd from '@/components/JsonLd';
 import Preloader from '@/components/Preloader';
@@ -14,12 +14,9 @@ const cormorant = Cormorant_Garamond({
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
+  // A imagem de capa é o LCP: as fontes entram pelo CSS logo depois, sem
+  // disputar a banda do preload da imagem.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -76,12 +73,15 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
+const PRELOADER_SCRIPT = `try{if(sessionStorage.getItem('eliana-preloader-seen')==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('et-preloader-skip')}else{sessionStorage.setItem('eliana-preloader-seen','1')}}catch(e){}`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
-    <html lang="pt-BR" className={`${cormorant.variable} ${inter.variable}`}>
+    <html lang="pt-BR" className={cormorant.variable}>
       <body className="min-h-screen bg-et-bg font-sans text-et-ink antialiased">
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
         <a
           href="#conteudo"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-et-ink focus:px-5 focus:py-3 focus:text-xs focus:uppercase focus:tracking-widest focus:text-et-bg"
@@ -90,7 +90,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <JsonLd nonce={nonce} />
         <Preloader />
-        <SmoothScroll>{children}</SmoothScroll>
+        {children}
+        <SmoothScroll />
         <MotionEffects />
       </body>
     </html>

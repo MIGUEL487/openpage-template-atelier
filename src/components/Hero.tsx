@@ -1,12 +1,8 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle } from './Icons';
 import { siteConfig } from '@/config/site';
 import type { Product, ProductImage } from '@/types';
 import HeroKnitCanvas from './HeroKnitCanvas';
+import HeroMotion from './HeroMotion';
 
 interface HeroProps {
   product?: Product;
@@ -15,17 +11,17 @@ interface HeroProps {
 const FALLBACK_FRAMES: ProductImage[] = [
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-04-frente-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista frontal',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-05-lateral.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-05-lateral-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista lateral',
   },
   {
     url: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-06-costas.webp',
-    thumbUrl: null,
+    thumbUrl: '/products/polo-open-knit-bege-areia/polo-open-knit-bege-areia-06-costas-thumb.webp',
     alt: 'Polo Open Knit bege areia, vista das costas',
   },
 ];
@@ -47,196 +43,33 @@ function pickFrames(product?: Product): ProductImage[] {
 }
 
 export default function Hero({ product }: HeroProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
-  const tiltRef = useRef<HTMLDivElement>(null);
-  const shadowRef = useRef<HTMLDivElement>(null);
-  const threadRef = useRef<SVGPathElement>(null);
-  const underlineRef = useRef<SVGPathElement>(null);
-
   const frames = pickFrames(product);
 
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
-    const isDesktop = window.innerWidth >= 768;
-
-    const ctx = gsap.context(() => {
-      const thread = threadRef.current;
-      let threadLength = 0;
-      if (thread) {
-        try {
-          threadLength = thread.getTotalLength();
-        } catch {
-          threadLength = 0;
-        }
-      }
-
-      if (reduce) return;
-
-      const lines = gsap.utils.toArray<HTMLElement>('[data-hero-line]');
-      gsap.set(lines, { yPercent: 112 });
-
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.to(lines, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.1 }, 0.05);
-      tl.fromTo(
-        '[data-hero-enter]',
-        { y: 18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.07,
-          clearProps: 'transform,opacity',
-        },
-        0.32,
-      );
-      tl.fromTo(
-        '[data-hero-product]',
-        { y: 26, opacity: 0, scale: 0.97 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 1.1,
-          ease: 'expo.out',
-          clearProps: 'transform,opacity',
-        },
-        0.22,
-      );
-
-      const underline = underlineRef.current;
-      if (underline) {
-        try {
-          const length = underline.getTotalLength();
-          gsap.set(underline, { strokeDasharray: length, strokeDashoffset: length });
-          tl.to(underline, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 0.62);
-        } catch {
-          // Sem medição de SVG: o traço permanece visível.
-        }
-      }
-
-      if (thread && threadLength > 0) {
-        gsap.set(thread, { strokeDasharray: threadLength, strokeDashoffset: threadLength });
-      }
-
-      const frameElements = gsap.utils.toArray<HTMLElement>('[data-hero-frame]');
-      if (!isDesktop) {
-        if (thread && threadLength > 0) {
-          tl.to(thread, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' }, 0.45);
-        }
-        return;
-      }
-
-      if (frameElements.length > 1) {
-        gsap.set(frameElements.slice(1), { autoAlpha: 0 });
-      }
-
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: '+=190%',
-          pin: pinRef.current,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      if (frameElements[0] && frameElements[1] && frameElements[2]) {
-        scrollTl
-          .to(
-            frameElements[0],
-            { autoAlpha: 0, scale: 1.025, duration: 0.25, ease: 'power1.inOut' },
-            0.28,
-          )
-          .to(
-            frameElements[1],
-            { autoAlpha: 1, scale: 1.02, duration: 0.25, ease: 'power1.inOut' },
-            0.28,
-          )
-          .to(
-            frameElements[1],
-            { autoAlpha: 0, scale: 1.03, duration: 0.25, ease: 'power1.inOut' },
-            0.62,
-          )
-          .to(
-            frameElements[2],
-            { autoAlpha: 1, scale: 1.02, duration: 0.25, ease: 'power1.inOut' },
-            0.62,
-          );
-      }
-
-      if (thread) {
-        scrollTl.to(thread, { strokeDashoffset: 0, duration: 0.75, ease: 'power1.inOut' }, 0.05);
-      }
-
-      ScrollTrigger.refresh();
-    }, sectionRef);
-
-    let tiltCleanup: (() => void) | undefined;
-    if (!reduce && finePointer) {
-      const tilt = tiltRef.current;
-      const shadow = shadowRef.current;
-      if (tilt) {
-        gsap.set(tilt, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
-        const rotateX = gsap.quickTo(tilt, 'rotationX', { duration: 0.5, ease: 'power2.out' });
-        const rotateY = gsap.quickTo(tilt, 'rotationY', { duration: 0.5, ease: 'power2.out' });
-        const shadowX = shadow
-          ? gsap.quickTo(shadow, 'x', { duration: 0.5, ease: 'power2.out' })
-          : null;
-        const shadowY = shadow
-          ? gsap.quickTo(shadow, 'y', { duration: 0.5, ease: 'power2.out' })
-          : null;
-        const target = sectionRef.current;
-
-        const onMove = (event: PointerEvent) => {
-          if (event.pointerType === 'touch' || !target) return;
-          const rect = target.getBoundingClientRect();
-          const relX = gsap.utils.clamp(-1, 1, ((event.clientX - rect.left) / rect.width) * 2 - 1);
-          const relY = gsap.utils.clamp(-1, 1, ((event.clientY - rect.top) / rect.height) * 2 - 1);
-          rotateY(relX * 8);
-          rotateX(relY * -8);
-          shadowX?.(relX * -16);
-          shadowY?.(relY * -8);
-        };
-
-        const onLeave = () => {
-          rotateX(0);
-          rotateY(0);
-          shadowX?.(0);
-          shadowY?.(0);
-        };
-
-        target?.addEventListener('pointermove', onMove, { passive: true });
-        target?.addEventListener('pointerleave', onLeave);
-        tiltCleanup = () => {
-          target?.removeEventListener('pointermove', onMove);
-          target?.removeEventListener('pointerleave', onLeave);
-          gsap.killTweensOf([tilt, shadow].filter(Boolean));
-        };
-      }
-    }
-
-    return () => {
-      tiltCleanup?.();
-      ctx.revert();
-    };
-  }, []);
+  const firstFrame = frames[0]!;
 
   return (
-    <section
-      ref={sectionRef}
-      id="inicio"
-      className="relative isolate scroll-mt-24 border-b border-et-line bg-et-bg"
-    >
+    <section id="inicio" className="relative isolate scroll-mt-24 border-b border-et-line bg-et-bg">
+      {/* Pré-carrega só a imagem de capa (mini no mobile, completa no desktop) */}
+      <link
+        rel="preload"
+        as="image"
+        href={firstFrame.thumbUrl ?? firstFrame.url}
+        media="(max-width: 767px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href={firstFrame.url}
+        media="(min-width: 768px)"
+        fetchPriority="high"
+      />
       <div
-        ref={pinRef}
+        data-hero-pin
         className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden"
       >
         <HeroKnitCanvas />
+        <HeroMotion />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_48%_at_72%_34%,rgba(223,201,165,0.26),rgba(251,248,243,0)_72%)]"
@@ -270,7 +103,7 @@ export default function Hero({ product }: HeroProps) {
                       className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full overflow-visible"
                     >
                       <path
-                        ref={underlineRef}
+                        data-hero-underline
                         d="M2 8 C 30 2, 55 12, 82 5 S 120 4, 148 8"
                         fill="none"
                         stroke="#BFA074"
@@ -334,7 +167,7 @@ export default function Hero({ product }: HeroProps) {
                   className="hero-thread pointer-events-none absolute -inset-x-[10%] -inset-y-[5%] h-[110%] w-[120%] overflow-visible"
                 >
                   <path
-                    ref={threadRef}
+                    data-hero-thread
                     d={THREAD_PATH}
                     fill="none"
                     stroke="#BFA074"
@@ -345,33 +178,35 @@ export default function Hero({ product }: HeroProps) {
                   />
                 </svg>
                 <div
-                  ref={tiltRef}
+                  data-hero-tilt
                   className="relative h-full w-full"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[1.5%] h-[6%]">
                     <div
-                      ref={shadowRef}
+                      data-hero-shadow
                       className="mx-auto h-full w-[64%] rounded-[50%] bg-et-ink/20 blur-md"
                     />
                   </div>
                   {frames.map((frame, index) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={frame.url}
-                      data-hero-frame={index}
-                      src={frame.url}
-                      alt={frame.alt}
-                      width={692}
-                      height={922}
-                      draggable={false}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      fetchPriority={index === 0 ? 'high' : 'auto'}
-                      decoding="async"
-                      className={`absolute inset-0 h-full w-full object-contain ${
-                        index > 0 ? 'opacity-0' : ''
-                      }`}
-                    />
+                    <picture key={frame.url}>
+                      <source media="(min-width: 768px)" srcSet={frame.url} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        data-hero-frame={index}
+                        src={frame.thumbUrl ?? frame.url}
+                        alt={frame.alt}
+                        width={692}
+                        height={922}
+                        draggable={false}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 ? 'high' : 'auto'}
+                        decoding="async"
+                        className={`absolute inset-0 h-full w-full object-contain ${
+                          index > 0 ? 'hidden opacity-0 md:block' : ''
+                        }`}
+                      />
+                    </picture>
                   ))}
                 </div>
               </div>
@@ -379,7 +214,7 @@ export default function Hero({ product }: HeroProps) {
           </div>
         </div>
 
-        <div className="marquee relative overflow-hidden border-t border-et-line/80 bg-et-bg/55 py-2.5 backdrop-blur-[2px]">
+        <div className="marquee relative overflow-hidden border-t border-et-line/80 bg-et-bg/70 py-2.5">
           <p className="sr-only">Polo Open Knit, Bege Areia, Monte Sião, Elegante Casual.</p>
           <div className="marquee-track flex w-max" aria-hidden="true">
             {[0, 1].map((half) => (

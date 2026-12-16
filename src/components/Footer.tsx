@@ -1,4 +1,4 @@
-import { ArrowUp, MessageCircle } from 'lucide-react';
+import { ArrowUp, MessageCircle } from './Icons';
 import { siteConfig } from '@/config/site';
 import BrandLogo from './BrandLogo';
 

@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ChevronLeft, ChevronRight, MessageCircle, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, X, ZoomIn } from './Icons';
 import type { Product } from '@/types';
 import { formatPrice, safeImageUrl } from '@/lib/format';
-import { productWhatsAppUrl } from '@/lib/products';
-import { useLenis } from './SmoothScroll';
+import { productWhatsAppUrl } from '@/lib/whatsapp';
 import PurchaseLinks from './PurchaseLinks';
 import ProductImage from './ProductImage';
 
@@ -37,7 +36,6 @@ function ProductModalDialog({ product, onClose }: { product: Product; onClose: (
   });
   const lastTapRef = useRef(0);
   const onCloseRef = useRef(onClose);
-  const { stop: stopScroll, start: startScroll } = useLenis();
 
   const [current, setCurrent] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string | null>(
@@ -144,7 +142,7 @@ function ProductModalDialog({ product, onClose }: { product: Product; onClose: (
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    stopScroll();
+    window.dispatchEvent(new CustomEvent('et-scroll-lock', { detail: { locked: true } }));
     closeButtonRef.current?.focus();
     closingRef.current = false;
 
@@ -191,10 +189,10 @@ function ProductModalDialog({ product, onClose }: { product: Product; onClose: (
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      startScroll();
+      window.dispatchEvent(new CustomEvent('et-scroll-lock', { detail: { locked: false } }));
       previousFocusRef.current?.focus();
     };
-  }, [requestClose, startScroll, stopScroll]);
+  }, [requestClose]);
 
   const goTo = useCallback(
     (index: number) => {
